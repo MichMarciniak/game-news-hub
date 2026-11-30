@@ -26,7 +26,7 @@ public class EventHydrationWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(10000);
+        await Task.Delay(10000, stoppingToken);
         
         _logger.LogInformation("EventHydrationWorker is starting.");
         while (!stoppingToken.IsCancellationRequested)
