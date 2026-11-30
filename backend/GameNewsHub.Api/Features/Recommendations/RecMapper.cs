@@ -21,8 +21,6 @@ public partial class RecMapper
 
     public RecommendationScoreDto MapToScoreDto(ScoredEventResult scored) => new()
     {
-        FinalScore = scored.FinalScore,
-        PopularityScore = scored.PopularityScore,
         Labels = scored.Labels.Select(MapToRecoLabel).ToList(),
         Details = MapToDetailsDto(scored)
     };

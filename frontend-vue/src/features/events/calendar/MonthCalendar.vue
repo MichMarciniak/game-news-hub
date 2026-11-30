@@ -10,6 +10,7 @@ import CalendarHeader from './CalendarHeader.vue'
 import { isTodayInRange } from '@/utils/date.ts'
 import EventPopover from './EventPopover.vue'
 import RecommendationPopover from './RecommendationPopover.vue'
+import RecommendationDetailsDialog from './RecommendationDetailsDialog.vue'
 
 const props = defineProps<{
   events: (EventListItemDto | RecommendationDto)[],
@@ -28,6 +29,8 @@ const today = ref(true)
 
 const popoverRef = ref<InstanceType<typeof EventPopover> | InstanceType<typeof RecommendationPopover> | null>(null)
 const selectedEvent = ref<EventListItemDto | RecommendationDto | null>(null)
+const dialogVisible = ref(false)
+const dialogEvent = ref<RecommendationDto | null>(null)
 
 const toCalendarEvent = (event: EventListItemDto | RecommendationDto) => {
   return {
@@ -156,6 +159,11 @@ function changeView(view: string) {
       v-else
       ref="popoverRef"
       :event="selectedEvent"
+      @show-details="dialogEvent = selectedEvent as RecommendationDto; dialogVisible = true"
+    />
+    <RecommendationDetailsDialog
+      v-model:visible="dialogVisible"
+      :event="dialogEvent!"
     />
   </div>
 </template>
@@ -172,5 +180,9 @@ function changeView(view: string) {
   border: 2px solid;
   border-radius: 0;
   pointer-events: none;
+}
+
+.fc-day-today {
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 </style>

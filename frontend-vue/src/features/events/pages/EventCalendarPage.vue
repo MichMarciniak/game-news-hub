@@ -15,7 +15,7 @@ const {
 </script>
 
 <template>
-  <div class="w-full max-w-7xl flex flex-col lg:flex-row gap-6">
+  <div class="w-full flex flex-col lg:flex-row gap-6">
 
     <SkeletonCalendar v-if="isPending" />
     <MonthCalendar v-else

@@ -30,8 +30,8 @@ function onLimitChange(value: number) {
 </script>
 
 <template>
-  <div class="w-full max-w-7xl flex flex-col lg:flex-row gap-6">
-    <div class="lg:w-[80%]">
+  <div class="w-full flex flex-col lg:flex-row gap-6 px-4">
+    <div class="flex-1 min-w-0">
       <SkeletonCalendar v-if="isPending" />
       <MonthCalendar v-else
         :events="eventsData as any[]"
@@ -51,7 +51,7 @@ function onLimitChange(value: number) {
     </div>
 
     <EventDayList
-      class="w-full lg:w-[20%]"
+      class="w-full lg:w-[360px] lg:shrink-0"
       :events="selectedDateEvents" 
       :date="selectedDate"
       :is-recommendations="true"

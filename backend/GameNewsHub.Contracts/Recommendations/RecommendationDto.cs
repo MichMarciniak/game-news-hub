@@ -18,22 +18,19 @@ public record RecommendationDto
 }
 public record RecommendationScoreDto
 {
-    public float FinalScore { get; set; }
-    public float PopularityScore { get; set; }
     public List<RecoLabel> Labels { get; set; } = [];
     public DetailedScoreDto Details { get; set; }
 }
 
 public record RecoLabel
 {
-    public string Code { get; set; }
+    public string Text { get; set; } = string.Empty;
     public int Count { get; set; }
 }
 
 public record DetailedScoreDto
 {
     public float PersonalScore { get; set; }
-    public float MomentumScore { get; set; }
     public float GameFacetContribution { get; set; }
     public float GenreFacetContribution { get; set; }
     public float PlatformGroupFacetContribution { get; set; }

@@ -4,32 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameNewsHub.Recommendation;
 
-public static class LabelCodes
-{
-    public const string FollowedGame = "FollowedGame";
-    public const string FollowedGameAddon = "FollowedGameAddon";
-    public const string FollowedSeries = "FollowedSeries";
-}
-
-public enum ScoringMode
-{
-    Personalized,
-    Hybrid
-}
-
 public class EventScoringEngine
 {
     private readonly AppDbContext _context;
     private readonly IdfCacheService _cache;
 
-    private const float MomentumSmoothingK = 50.0f;
-    private const float MomentumCap = 0.5f;
-
     private const float GameSaturation = 1.0f;
     private const float ParentGameFactor = 0.5f;
     private const float MaxAlpha = 0.9f;
 
-    private const float BetaMomentumUpcoming = 0.25f;
     private const float GameWeightUpcoming = 0.30f;
     private const float GenreWeightUpcoming = 0.35f;
     private const float PlatformWeightUpcoming = 0.10f;
@@ -49,30 +32,18 @@ public class EventScoringEngine
     public async Task<List<ScoredEventResult>> ScoreEventsAsync(UserProfileVector userProfile,
         IEnumerable<EventVector> events,
         bool isUpcomingSection,
-        int maxFollowers,
-        ScoringMode mode = ScoringMode.Hybrid,
         CancellationToken ct = default)
     {
         var eventList = events.ToList();
         if (eventList.Count == 0) return [];
 
-        var baseline = isUpcomingSection
-            ? await LoadFollowerBaselineAsync(eventList.Select(e => e.EventId).ToList(), ct)
-            : new Dictionary<int, int>();
-
-        return ScoreEvents(userProfile, eventList, baseline, isUpcomingSection, maxFollowers, mode);
+        return ScoreEvents(userProfile, eventList, isUpcomingSection);
     }
 
-
-    /// <summary>
-    /// Czysta funkcja, bez dostępu do bazy
-    /// </summary>
     public List<ScoredEventResult> ScoreEvents(
         UserProfileVector profile,
         IReadOnlyList<EventVector> events,
-        IReadOnlyDictionary<int, int> followerBaseline,
-        bool isUpcomingSection, int maxFollowers,
-        ScoringMode mode = ScoringMode.Hybrid)
+        bool isUpcomingSection)
     {
         if (events.Count == 0) return [];
 
@@ -80,11 +51,8 @@ public class EventScoringEngine
         float wGenre = isUpcomingSection ? GenreWeightUpcoming : GenreWeightArchived;
         float wPlatform = isUpcomingSection ? PlatformWeightUpcoming : PlatformWeightArchived;
         float wSeries = isUpcomingSection ? SeriesWeightUpcoming : SeriesWeightArchived;
-        
-        float beta = isUpcomingSection ? BetaMomentumUpcoming : 0.0f;
+
         float alpha = Math.Min(MaxAlpha, profile.Alpha);
-        
-        float logMax = MathF.Log(Math.Max(1, maxFollowers) + 1);
 
         float genreNorm = Norm(profile.GenreWeights, _cache.GetGenreIdf);
         float platformNorm = Norm(profile.PlatformGroupWeights, _cache.GetPlatformIdf);
@@ -117,9 +85,9 @@ public class EventScoringEngine
             }
 
             float gameFacet = gameRaw / (gameRaw + GameSaturation);
-            
-            if (directHits > 0) result.Labels.Add(new RecLabel(LabelCodes.FollowedGame, directHits));
-            if (parentHits > 0) result.Labels.Add(new RecLabel(LabelCodes.FollowedGameAddon, parentHits));
+
+            if (directHits > 0) result.Labels.Add(new RecLabel("Followed game", directHits));
+            if (parentHits > 0) result.Labels.Add(new RecLabel("Add-on to a followed game", parentHits));
 
             float genreFacet = Cosine(profile.GenreWeights, genreNorm, evt.GenreWeights, _cache.GetGenreIdf);
             float platformFacet = Cosine(profile.PlatformGroupWeights, platformNorm, evt.PlatformGroupWeights,
@@ -129,7 +97,7 @@ public class EventScoringEngine
             if (profile.SeriesWeights.TryGetValue(evt.SeriesId, out var sw))
             {
                 seriesFacet = Math.Min(1f, sw);
-                result.Labels.Add(new RecLabel(LabelCodes.FollowedSeries, 1));
+                result.Labels.Add(new RecLabel("Followed series", 1));
             }
 
             result.GameFacetContribution = gameFacet * wGame;
@@ -142,53 +110,12 @@ public class EventScoringEngine
                                        + result.PlatformGroupFacetContribution
                                        + result.SeriesFacetContribution;
 
-            result.PopularityScore = Math.Min(1f, MathF.Log(evt.FollowerCount + 1) / logMax);
+            result.FinalScore = result.PersonalScore;
 
-            if (isUpcomingSection)
-            {
-                int past = followerBaseline.TryGetValue(evt.EventId, out var p) ? p : evt.FollowerCount;
-                float raw = Math.Max(0, evt.FollowerCount - past) / (past + MomentumSmoothingK);
-                result.MomentumScore = Math.Min(1f, raw / MomentumCap);
-            }
-
-            // Apply scoring mode
-            switch (mode)
-            {
-                case ScoringMode.Personalized:
-                    // Pure personal score, no popularity, no momentum
-                    result.FinalScore = result.PersonalScore;
-                    break;
-                    
-                case ScoringMode.Hybrid:
-                default:
-                    result.FinalScore = (alpha * result.PersonalScore)
-                                        + ((1f - alpha) * result.PopularityScore)
-                                        + (beta * result.MomentumScore);
-                    break;
-            }
-            
             results.Add(result);
         }
 
         return results.OrderByDescending(r => r.FinalScore).ToList();
-    }
-    
-    /// <summary>
-    /// Snapshot najbliższy 24h wstecz; jak nie ma to najstarszy
-    /// </summary>
-    private async Task<Dictionary<int, int>> LoadFollowerBaselineAsync(List<int> eventIds, CancellationToken ct)
-    {
-        var target = DateTimeOffset.UtcNow.AddHours(-24);
-
-        var rows = await _context.EventFollowerSnapshots
-            .AsNoTracking()
-            .Where(s => eventIds.Contains(s.EventId) && s.RecordedAt >= target.AddHours(-6))
-            .Select(s => new { s.EventId, s.RecordedAt, s.FollowerCount })
-            .ToListAsync(ct);
-
-        return rows.GroupBy(r => r.EventId).ToDictionary(
-            g => g.Key,
-            g => g.OrderBy(r => Math.Abs((r.RecordedAt - target).Ticks)).First().FollowerCount);
     }
 
     private static float Norm(Dictionary<int, float> vector, Func<int, float> idf)
