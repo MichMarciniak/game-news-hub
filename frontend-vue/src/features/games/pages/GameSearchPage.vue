@@ -45,6 +45,7 @@ const isMobileOpen = ref<boolean>(false)
         <OiFilter />
       </Button>
       <Select
+        id="sort-mobile"
         v-model="searchQuery.sortBy"
         :options="sortOptions"
         option-label="label"
@@ -87,8 +88,9 @@ const isMobileOpen = ref<boolean>(false)
             class="not-lg:hidden"
           />
           <div class="flex items-center gap-2">
-            <span>Sort: </span>
+            <label for="sort-desktop" class="text-sm text-muted-color">Sort:</label>
             <Select
+              id="sort-desktop"
               v-model="searchQuery.sortBy"
               :options="sortOptions"
               option-label="label"
