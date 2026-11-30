@@ -119,7 +119,6 @@ public class GoogleAuthService
         var googleId = externalResult.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
         var email = externalResult.Principal.FindFirstValue(ClaimTypes.Email)?.ToLowerInvariant();
         var name = externalResult.Principal.FindFirstValue(ClaimTypes.Name);
-        var isEmailVerified = true;
 
         if (string.IsNullOrEmpty(email))
         {
@@ -128,16 +127,6 @@ public class GoogleAuthService
                 Kind = "error",
                 Code = "Google.EmailMissing",
                 Message = "Email not provided by Google"
-            };
-        }
-
-        if (!isEmailVerified)
-        {
-            return new GoogleCallbackOutcome
-            {
-                Kind = "error",
-                Code = "Google.EmailNotVerified",
-                Message = "Google email is not verified"
             };
         }
 

@@ -26,7 +26,7 @@ public class EventDiscoveryWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await Task.Delay(1000);
+        await Task.Delay(1000, stoppingToken);
 
         _logger.LogInformation("EventDiscoveryWorker is starting.");
         while (!stoppingToken.IsCancellationRequested)
