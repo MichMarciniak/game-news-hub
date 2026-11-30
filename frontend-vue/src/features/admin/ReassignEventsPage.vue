@@ -61,7 +61,7 @@ const {
               <AccordionContent class="p-2">
                 <div class="cursor-pointer flex flex-col gap-1 pl-2 border-l-2 border-surface">
                   <div
-                    v-for="e in s?.events"
+                    v-for="e in s?.events" :key="e.id"
                     @click="onSelectSeries(Number(s?.id))"
                     class="group flex items-center justify-between p-2 rounded-md cursor-pointer transition-all duration-150 text-sm"
                     :class="[selectedSeriesId === s?.id
