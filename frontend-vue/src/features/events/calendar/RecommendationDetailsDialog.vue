@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const score = computed(() => props.event.score)
 
 function getScoreColor(value: number | string | undefined): string {
-  const num = typeof value === 'string' ? parseFloat(value) : (value ?? 0)
+  const num = typeof value === 'string' ? Number.parseFloat(value) : (value ?? 0)
   if (num >= 0.8) return 'green'
   if (num >= 0.5) return 'yellow'
   if (num >= 0.2) return 'orange'

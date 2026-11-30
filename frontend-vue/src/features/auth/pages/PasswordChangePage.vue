@@ -1,18 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useChangePasswordService } from '@/features/auth/services/useChangePasswordService'
+import { useAuthStore } from '@/stores/auth'
+import { storeToRefs } from 'pinia'
 import Password from 'openvue/password'
+import PasswordWithHints from '@/features/auth/PasswordWithHints.vue'
 import Button from 'openvue/button'
 import FloatLabel from 'openvue/floatlabel'
 
 const visible = ref(false)
 const oldPassword = ref('')
 const newPassword = ref('')
+const confirmPassword = ref('')
 
 const { changeUserPassword, changePasswordError } = useChangePasswordService()
 
-const handleSubmit = () => {
-  changeUserPassword({ oldPassword: oldPassword.value, newPassword: newPassword.value })
+const handleSubmit = async () => {
+  await changeUserPassword({
+    oldPassword: oldPassword.value,
+    newPassword: newPassword.value,
+    confirmPassword: confirmPassword.value
+  })
+  visible.value = false
 }
 </script>
 
@@ -31,20 +40,26 @@ const handleSubmit = () => {
             fluid
             variant="filled"
             :feedback="false"
+            v-model="oldPassword"
           />
           <label for="oldPassword">Current password</label>
         </FloatLabel>
 
         <FloatLabel variant="on">
-          <Password
+          <PasswordWithHints
             name="newPassword"
-            inputId="newPassword"
-            toggleMask
-            fluid
-            variant="filled"
-            :feedback="false"
+            v-model="newPassword"
           />
           <label for="newPassword">New password</label>
+        </FloatLabel>
+
+        <FloatLabel variant="on">
+          <PasswordWithHints
+            name="confirmPassword"
+            v-model="confirmPassword"
+            :show-hints="false"
+          />
+          <label for="confirmPassword">Confirm new password</label>
         </FloatLabel>
 
         <div v-if="changePasswordError" class="text-red-500 text-sm">

@@ -20,7 +20,6 @@ public class PlatformService
     public async Task<List<PlatformGroupDto>> GetPlatformGroups()
     {
         var groups = await _context.PlatformGroups
-            .Include(pg => pg.Platforms)
             .ProjectToDto()
             .ToListAsync();
 

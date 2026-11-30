@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, type FormSubmitEvent } from '@openvue/forms'
 import InputText from 'openvue/inputtext'
-import Password from 'openvue/password'
+import PasswordWithHints from '@/features/auth/PasswordWithHints.vue'
 import Message from 'openvue/message'
 import Button from 'openvue/button'
 import { registerResolver } from '@/features/auth/schemas'
@@ -10,7 +10,7 @@ const props = withDefaults(defineProps<{
   initialValues?: Record<string, unknown>
   loading?: boolean
 }>(), {
-  initialValues: () => ({ username: '', email: '', password: '' }),
+  initialValues: () => ({ username: '', email: '', password: '', confirmPassword: '' }),
   loading: false
 })
 
@@ -56,11 +56,30 @@ const onSubmit = ({ valid, values }: FormSubmitEvent) => {
 
     <div class="flex flex-col gap-1">
       <FloatLabel variant="on">
-        <Password name="password" inputId="password" toggleMask fluid variant="filled" :feedback="true" />
+        <PasswordWithHints
+          name="password"
+          :model-value="$form.password?.value ?? ''"
+          @update:model-value="val => $form.password!.value = val"
+        />
         <label for="password">Password</label>
       </FloatLabel>
       <Message v-if="$form.password?.invalid" severity="error" size="small" variant="simple">
         {{ $form.password.error?.message }}
+      </Message>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <FloatLabel variant="on">
+        <PasswordWithHints
+          name="confirmPassword"
+          :model-value="$form.confirmPassword?.value ?? ''"
+          @update:model-value="val => $form.confirmPassword!.value = val"
+          :show-hints="false"
+        />
+        <label for="confirmPassword">Confirm password</label>
+      </FloatLabel>
+      <Message v-if="$form.confirmPassword?.invalid" severity="error" size="small" variant="simple">
+        {{ $form.confirmPassword.error?.message }}
       </Message>
     </div>
 

@@ -32,6 +32,7 @@ const {
     <!-- Mobile filters/sort -->
     <div class="flex md:hidden justify-between items-center mb-4 gap-2">
       <Select
+        id="sort-mobile"
         v-model="searchQuery.sortBy"
         :options="sortOptions"
         option-label="label"
@@ -55,8 +56,9 @@ const {
             class="not-lg:hidden"
           />
           <div class="flex items-center gap-2">
-            <span>Sort: </span>
+            <label for="sort-desktop" class="text-sm text-muted-color">Sort:</label>
             <Select
+              id="sort-desktop"
               v-model="searchQuery.sortBy"
               :options="sortOptions"
               option-label="label"
