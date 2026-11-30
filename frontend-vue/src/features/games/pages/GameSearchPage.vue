@@ -44,6 +44,7 @@ const isMobileOpen = ref<boolean>(false)
       >
         <OiFilter />
       </Button>
+      <label for="sort-mobile" class="sr-only">Sort</label>
       <Select
         id="sort-mobile"
         v-model="searchQuery.sortBy"
