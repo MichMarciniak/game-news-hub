@@ -39,4 +39,4 @@ using (var scope = host.Services.CreateScope())
     await PlatformGroupSeeder.SeedAsync(context);
 }
 
-host.Run();
+await host.RunAsync();
