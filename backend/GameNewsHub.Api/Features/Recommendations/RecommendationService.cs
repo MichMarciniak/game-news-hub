@@ -38,7 +38,7 @@ public class RecommendationService
         _options = options.Value;
     }
 
-    /// <param name="userId">null = uzytkownik niezalogowany (popularnosc + momentum)</param>
+    /// <param name="userId">null = uzytkownik niezalogowany</param>
     /// <param name="from">poczatek zakresu (kalendarz: zwykle poczatek miesiaca)</param>
     /// <param name="to">koniec zakresu</param>
     /// <param name="limit">Maksymalna liczba wyników (null = domyślna z config)</param>
@@ -81,20 +81,14 @@ public class RecommendationService
             return new RecommendationResponse { Personalization = profile.Alpha };
         }
 
-        // globalny max followerow: popularnosc ma byc porownywalna miedzy miesiacami
-        var maxFollowers = await _context.Events
-            .AsNoTracking()
-            .MaxAsync(e => (int?)e.FollowerCount, ct) ?? 1;
-
         var eventsById = events.ToDictionary(e => e.Id);
 
         // sekcja jest per event: trwajace i przyszle -> wagi "upcoming", zakonczone -> "archived"
         var upcoming = events.Where(e => (e.EndTime ?? e.StartTime) > now).ToList();
         var archived = events.Where(e => (e.EndTime ?? e.StartTime) <= now).ToList();
 
-        // Use Personalized mode: pure personal score, no popularity, no momentum
-        var upcomingScored = await ScoreGroupAsync(profile, upcoming, isUpcoming: true, maxFollowers, ScoringMode.Personalized, ct);
-        var archivedScored = await ScoreGroupAsync(profile, archived, isUpcoming: false, maxFollowers, ScoringMode.Personalized, ct);
+        var upcomingScored = await ScoreGroupAsync(profile, upcoming, isUpcoming: true, ct);
+        var archivedScored = await ScoreGroupAsync(profile, archived, isUpcoming: false, ct);
 
         // Combine and sort all scored events
         var allScored = upcomingScored.Select(r => (Result: r, IsUpcoming: true))
@@ -102,7 +96,7 @@ public class RecommendationService
             .OrderByDescending(x => x.Result.FinalScore)
             .ToList();
 
-        // Hybrid threshold + minResults: first filter by threshold, then ensure minimum results
+        // threshold + minResults: first filter by threshold, then ensure minimum results
         var thresholdFiltered = allScored.Where(x => x.Result.FinalScore >= _options.Threshold).ToList();
         var minResults = _options.MinResults;
 
@@ -136,14 +130,12 @@ public class RecommendationService
         UserProfileVector profile,
         List<Event> events,
         bool isUpcoming,
-        int maxFollowers,
-        ScoringMode mode,
         CancellationToken ct)
     {
         if (events.Count == 0) return [];
 
         var vectors = await _representer.BuildEventVectorListAsync(events, ct);
-        var scored = await _engine.ScoreEventsAsync(profile, vectors, isUpcoming, maxFollowers, mode, ct);
+        var scored = await _engine.ScoreEventsAsync(profile, vectors, isUpcoming, ct);
 
         return scored;
     }
