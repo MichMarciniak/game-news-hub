@@ -31,7 +31,7 @@ watch(() => props.event.id, () => {
     @click="goToEvent" 
   >
     <div class="flex items-start justify-between gap-2">
-      <span>{{ props.event.name }}</span>
+      <span class="text-sm font-medium block break-words">{{ props.event.name }}</span>
       <Button variant="text" size="small" class="p-0 m-0 shrink-0" @click.stop="dialogVisible = true" v-if="score?.details">
         <OiInfo size="1rem" />
       </Button>
@@ -43,9 +43,14 @@ watch(() => props.event.id, () => {
       </template>
     </p>
 
-    <!-- Labels -->
-    <div v-if="score?.labels?.length" class="flex flex-wrap gap-1 mt-1">
-      <Badge v-for="(label, idx) in score.labels" :key="idx" :value="((label.text ?? (label as any).Text ?? '') as string) + (label.count ? ' ×' + label.count : '')" severity="contrast" class="text-[10px] px-1.5 py-0.5" />
+    <!-- Labels + details button -->
+    <div v-if="score?.labels?.length || score?.details" class="flex items-center justify-between gap-2 mt-1">
+      <div class="flex flex-wrap gap-1">
+        <Badge v-for="(label, idx) in score.labels" :key="idx" :value="((label.text ?? (label as any).Text ?? '') as string) + (label.count ? ' ×' + label.count : '')" severity="contrast" class="text-[10px] px-1.5 py-0.5" />
+      </div>
+      <Button v-if="score?.details" variant="text" size="small" class="p-0 m-0 shrink-0" @click.stop="dialogVisible = true">
+        Show details
+      </Button>
     </div>
 
     <RecommendationDetailsDialog 

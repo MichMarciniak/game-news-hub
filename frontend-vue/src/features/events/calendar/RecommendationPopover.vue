@@ -51,7 +51,7 @@ function goToEvent() {
 
 <template>
   <Popover ref="popRef">
-    <div v-if="props.event" class="flex flex-col gap-4 min-w-[320px] max-w-[400px]">
+    <div v-if="props.event" class="flex flex-col gap-2 min-w-[320px] max-w-[400px]">
       <!-- Header -->
       <div class="flex justify-between gap-4">
         <span class="text-semibold! max-w-70 text-center">{{ props.event.name }}</span>
@@ -63,13 +63,18 @@ function goToEvent() {
         </div>
       </div>
 
-      <!-- Labels chips -->
-      <div v-if="props.event.score?.labels?.length" class="flex flex-wrap gap-1.5">
-        <Badge v-for="(label, idx) in props.event.score.labels" :key="idx" :value="((label.text ?? (label as any).Text ?? '') as string) + (label.count ? ' ×' + label.count : '')" severity="contrast" class="text-xs" />
+      <!-- Labels chips + details button -->
+      <div v-if="props.event.score?.labels?.length || props.event.score?.details" class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1">
+          <Badge v-for="(label, idx) in props.event.score.labels" :key="idx" :value="((label.text ?? (label as any).Text ?? '') as string) + (label.count ? ' ×' + label.count : '')" severity="contrast" class="text-xs" />
+        </div>
+        <Button v-if="props.event.score?.details" variant="text" size="small" @click="emit('show-details')">
+          Show details
+        </Button>
       </div>
 
       <!-- Basic info -->
-      <div class="text-muted-color flex justify-between gap-5 border-t pt-3">
+      <div class="text-muted-color flex justify-between gap-5">
         <div class="flex items-center gap-1">
           <OiClock size="1rem" />
           <div>
@@ -83,15 +88,8 @@ function goToEvent() {
         </div>
       </div>
 
-      <!-- Details button -->
-      <div v-if="props.event.score?.details" class="border-t pt-3 flex justify-end">
-        <Button variant="text" size="small" @click="emit('show-details')">
-          Show details
-        </Button>
-      </div>
-
       <!-- Actions -->
-      <div class="flex items-center justify-between border-t pt-3">
+      <div class="flex items-center justify-between">
         <FollowHeart :is-followed="isFollowed" @click="toggleFollowEvent(activeEventId as string)" />
         <Button variant="text" class="p-0 m-0" @click="goToEvent" aria-label="go-to-event">
           <OiArrowRight size="1.5rem" />
