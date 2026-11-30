@@ -31,8 +31,8 @@ export function useSteamService() {
     return games.sort((a, b) => {
       let aVal: any, bVal: any
       if (sortBy.value === 'playtime') {
-        aVal = Number(a.playtimeForeverMinutes) ?? 0
-        bVal = Number(b.playtimeForeverMinutes) ?? 0
+        aVal = Number(a.playtimeForeverMinutes) || 0
+        bVal = Number(b.playtimeForeverMinutes) || 0
       } else if (sortBy.value === 'name') {
         aVal = (a.title ?? '').toLowerCase()
         bVal = (b.title ?? '').toLowerCase()
