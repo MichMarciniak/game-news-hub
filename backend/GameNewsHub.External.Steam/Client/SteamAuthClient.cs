@@ -53,9 +53,6 @@ public class SteamAuthClient
 
         requestParams["openid.mode"] = "check_authentication";
         
-        _logger.LogInformation($"{requestParams}");
-        
-
         using var content = new FormUrlEncodedContent(requestParams);
         var response = await _httpClient.PostAsync("openid/login", content);
 
