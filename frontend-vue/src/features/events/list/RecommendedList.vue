@@ -47,8 +47,8 @@ function onLimitChange(event: { value: number }) {
       <div class="flex items-center justify-between w-full">
         <h3 class="text-xl flex-1 shrink-0">Recommended events</h3>
         <div class="flex items-center gap-2">
-          <span class="text-sm text-muted-color">Max recommendations:</span>
-          <Select v-model="limit" :options="limitOptions" option-label="label" option-value="value" @change="onLimitChange" />
+          <label for="limit-select" class="text-sm text-muted-color">Max recommendations:</label>
+          <Select id="limit-select" v-model="limit" :options="limitOptions" option-label="label" option-value="value" @change="onLimitChange" />
         </div>
       </div>
     </template>
