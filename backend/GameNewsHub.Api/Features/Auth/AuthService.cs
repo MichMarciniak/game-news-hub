@@ -44,6 +44,11 @@ public class AuthService
     // wysyła maila
     public async Task<ErrorOr<EmailDto>> Register(RegisterDto registerDto)
     {
+        if (registerDto.Password != registerDto.ConfirmPassword)
+        {
+            return Error.Validation("Password.Mismatch", "Passwords do not match");
+        }
+
         var user = new AppUser
         {
             Email = registerDto.Email,
@@ -270,12 +275,16 @@ public class AuthService
         return Result.Success;
     }
 
-    public async Task<ErrorOr<Success>> ChangePassword(int userId, string oldPassword, string newPassword)
+    public async Task<ErrorOr<Success>> ChangePassword(int userId, string? oldPassword, string newPassword)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user == null) return Error.NotFound("User.NotFound", "User does not exist");
 
-        var result = await _userManager.ChangePasswordAsync(user, oldPassword, newPassword);
+        var hasPassword = await _userManager.HasPasswordAsync(user);
+
+        var result = hasPassword
+            ? await _userManager.ChangePasswordAsync(user, oldPassword ?? string.Empty, newPassword)
+            : await _userManager.AddPasswordAsync(user, newPassword);
         if (!result.Succeeded)
         {
             _logger.LogWarning(

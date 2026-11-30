@@ -30,6 +30,7 @@ declare module 'vue' {
     Menubar: typeof import('openvue/menubar')['default']
     Paginator: typeof import('openvue/paginator')['default']
     Panel: typeof import('openvue/panel')['default']
+    Password: typeof import('openvue/password')['default']
     ProfileButton: typeof import('./src/components/ProfileButton.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

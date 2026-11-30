@@ -12,6 +12,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => user.value !== null)
   const isAdmin = computed(() => user.value?.isAdmin)
   const isSteamConnected = computed(() => user.value?.isSteamConnected ?? false)
+  const isGoogleConnected = computed(() => user.value?.isGoogleConnected ?? false)
 
   const clear = () => {user.value = null}
   setUnauthorizedHandler(clear)
@@ -40,5 +41,5 @@ export const useAuthStore = defineStore('auth', () => {
   const logout = () => logoutMutate(undefined, {onSettled: clear })
   const logoutAll = () => logoutAllMutate(undefined, {onSettled: clear })
 
-  return {user, isAuthenticated, isAdmin, isSteamConnected, login, logout, logoutAll, initialize}
+  return {user, isAuthenticated, isAdmin, isSteamConnected, isGoogleConnected, login, logout, logoutAll, initialize}
 })

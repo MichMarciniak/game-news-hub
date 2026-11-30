@@ -10,18 +10,25 @@ export function useChangePasswordService() {
   const changePasswordError = ref<string | null>(null)
   const toast = useToast()
 
-  const changeUserPassword = async (rawValues: unknown) => {
-    changePasswordError.value = null
-    const values = changePasswordSchema.parse(rawValues) as ChangePasswordDto
+  const changeUserPassword = async (rawValues: unknown): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      changePasswordError.value = null
+      const values = changePasswordSchema.parse(rawValues) as ChangePasswordDto & { confirmPassword?: string }
 
-    changePassword({ data: values }, {
-      onSuccess: () => {
-        toast.add({ severity: 'success', summary: 'Password changed' })
-      },
-      onError: (error: unknown) => {
-        const err = error as AxiosError<ProblemDetails>
-        changePasswordError.value = err.response?.data?.title || 'Password change error'
-      }
+      // confirmPassword is a frontend-only validation field, not sent to backend
+      const { confirmPassword, ...dto } = values
+
+      changePassword({ data: dto }, {
+        onSuccess: () => {
+          toast.add({ severity: 'success', summary: 'Password changed' })
+          resolve()
+        },
+        onError: (error: unknown) => {
+          const err = error as AxiosError<ProblemDetails>
+          changePasswordError.value = err.response?.data?.title || 'Password change error'
+          reject(error)
+        }
+      })
     })
   }
 

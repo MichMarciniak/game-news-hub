@@ -25,7 +25,11 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   username: usernameSchema,
   email: emailSchema,
-  password: passwordSchema
+  password: passwordSchema,
+  confirmPassword: z.string().min(1, { message: 'Confirm password is required' })
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
 })
 
 export const resetPasswordRequestSchema = z.object({
@@ -37,8 +41,12 @@ export const resetPasswordSchema = z.object({
 })
 
 export const changePasswordSchema = z.object({
-  oldPassword: passwordNoCheck,
-  newPassword: passwordSchema
+  oldPassword: z.string().optional(),
+  newPassword: passwordSchema,
+  confirmPassword: z.string().min(1, { message: 'Confirm password is required' })
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
 })
 
 export const loginResolver = zodResolver(loginSchema)

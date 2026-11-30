@@ -52,7 +52,7 @@ const onSubmit = async (values: unknown) => {
           <div class="w-full border-t border-surface"></div>
         </div>
         <div class="relative flex justify-center text-sm">
-          <span class="px-2 bg-white dark:bg-surface-900 text-muted-color">Or continue with</span>
+          <span class="px-2 bg-white dark:bg-surface-900 text-muted-color">Or</span>
         </div>
       </div>
 

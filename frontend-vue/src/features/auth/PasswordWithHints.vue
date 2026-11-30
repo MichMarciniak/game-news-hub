@@ -1,10 +1,18 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
+  modelValue?: string
   name: string
   placeholder?: string
+  showHints?: boolean
 }>(), {
-  placeholder: undefined
+  placeholder: undefined,
+  modelValue: '',
+  showHints: true
 })
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+}>()
 </script>
 
 <template>
@@ -15,19 +23,21 @@ withDefaults(defineProps<{
     toggleMask
     fluid
     variant="filled"
-    :feedback="true"
+    :feedback="showHints"
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
   >
-    <template #header>
+    <template #header v-if="showHints">
       <div class="font-semibold text-xs mb-2">Strength</div>
     </template>
 
-    <template #footer>
+    <template #footer v-if="showHints">
       <div class="mt-2 pt-2 border-t">
         <p class="text-xs font-semibold mb-1">Password requirements:</p>
         <ul class="text-xs list-disc pl-4 space-y-1">
           <li>Minimum 8 characters</li>
-          <li>At least one uppercase</li>
-          <li>At least one number</li>
+          <li>Longer passwords are stronger</li>
+          <li>Avoid common words and patterns</li>
         </ul>
       </div>
     </template>
