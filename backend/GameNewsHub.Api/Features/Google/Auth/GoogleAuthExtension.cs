@@ -21,7 +21,7 @@ public static class GoogleAuthExtension
             {
                 options.ClientId = googleOptions.ClientId;
                 options.ClientSecret = googleOptions.ClientSecret;
-                options.CallbackPath = "/signin-google";
+                options.CallbackPath = "/auth/google/callback";
                 options.Scope.Add("openid");
                 options.Scope.Add("email");
                 options.Scope.Add("profile");

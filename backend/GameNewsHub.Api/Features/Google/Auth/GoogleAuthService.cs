@@ -50,7 +50,7 @@ public class GoogleAuthService
         var state = GenerateStateToken();
         return new AuthenticationProperties
         {
-            RedirectUri = "/auth/google/callback",
+            RedirectUri = "/auth/google/callback-completed",
             Items =
             {
                 { "LoginProvider", "Google" },

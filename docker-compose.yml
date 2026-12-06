@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: game_news_hub
       POSTGRES_USER: game_news_hub
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -56,6 +58,9 @@ services:
       - GoogleAuth__ClientId=${GOOGLE_CLIENT_ID}
       - GoogleAuth__ClientSecret=${GOOGLE_CLIENT_SECRET}
       - Steam__Key=${STEAM_KEY}
+      - Steam__Realm=http://localhost:3000
+      - Steam__ReturnTo=http://localhost:3000/api/steam/auth/callback
+      - Frontend__Url=http://localhost:3000
       - Jwt__Issuer=game-news-hub
       - Jwt__Audience=game-news-hub
     ports:
@@ -70,7 +75,7 @@ services:
       context: ./frontend-vue
       dockerfile: Dockerfile
     ports:
-      - "80:80"
+      - "3000:80"
     depends_on:
       - api
     restart: unless-stopped

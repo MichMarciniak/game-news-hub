@@ -24,6 +24,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
@@ -147,6 +148,13 @@ services.Configure<RouteOptions>(opt =>
     opt.LowercaseUrls = true;
 });
 
+services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // AUTHENTICATION - Dev mode or normal
 if (devAuth)
 {
@@ -196,6 +204,8 @@ app.Lifetime.ApplicationStarted.Register(() =>
 
 // app.UseHttpsRedirection();
 app.UseCors(FrontendCorsPolicy);
+
+app.UseForwardedHeaders();
 
 app.UseRateLimiter();
 

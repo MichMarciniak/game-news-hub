@@ -10,7 +10,6 @@ namespace GameNewsHub.Api.Features.Steam.Auth;
 
 [ApiController]
 [Route("steam/auth")]
-[Authorize]
 public class SteamAuthController : ControllerBase
 {
     private readonly SteamAuthService _authService;
@@ -55,8 +54,8 @@ public class SteamAuthController : ControllerBase
         var result = await _authService.Login(userId, Request.Query);
 
         return result.Match(
-            _ => Redirect($"{_frontendOptions.Url}me?steam=connected"),
-            err => Redirect($"{_frontendOptions.Url}me?steam=error&code={Uri.EscapeDataString(err[0].Code)}&message={Uri.EscapeDataString(err[0].Description)}")
+            _ => Redirect($"{_frontendOptions.Url}/me?steam=connected"),
+            err => Redirect($"{_frontendOptions.Url}/me?steam=error&code={Uri.EscapeDataString(err[0].Code)}&message={Uri.EscapeDataString(err[0].Description)}")
         );
     }
 }
