@@ -5,8 +5,14 @@ WORKDIR /app
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+
 COPY ["GameNewsHub.Migrator/GameNewsHub.Migrator.csproj", "GameNewsHub.Migrator/"]
+COPY ["GameNewsHub.Data/GameNewsHub.Data.csproj", "GameNewsHub.Data/"]
+COPY ["GameNewsHub.Contracts/GameNewsHub.Contracts.csproj", "GameNewsHub.Contracts/"]
+COPY ["GameNewsHub.Hosting/GameNewsHub.Hosting.csproj", "GameNewsHub.Hosting/"]
+
 RUN dotnet restore "GameNewsHub.Migrator/GameNewsHub.Migrator.csproj"
+
 COPY . .
 WORKDIR "/src/GameNewsHub.Migrator"
 RUN dotnet build "./GameNewsHub.Migrator.csproj" -c $BUILD_CONFIGURATION -o /app/build

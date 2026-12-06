@@ -84,7 +84,7 @@ function onReassign() {
           :label="g.name"
           fluid
           :variant="selectGroupId === g.id ? 'outlined' : 'solid'"
-          @click="() => onSelect(g.id)"
+          @click="() => onSelect(g.id!)"
           
         ></Button>
       </SplitterPanel>

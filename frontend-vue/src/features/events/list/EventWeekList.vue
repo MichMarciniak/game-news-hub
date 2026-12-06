@@ -14,9 +14,7 @@ const query = ref({
 const { data: responseData, isPending } = useGetEvents(query);
 
 const eventsData = computed(() => {
-  return Array.isArray(responseData.value) 
-    ? responseData.value 
-    : responseData.value?.data ?? [];
+  return responseData.value ?? [];
 });
 
 const events = computed(() => {
