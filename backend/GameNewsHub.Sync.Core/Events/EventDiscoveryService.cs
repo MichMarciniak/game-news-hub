@@ -37,30 +37,49 @@ public class EventDiscoveryService
     public async Task DiscoverNewEventsAsync(long from, long to)
     {
         var externalEvents = await _client.GetEventsFromIgdb(from, to);
+        var distinctExternal = externalEvents.DistinctBy(e => e.IgdbId).ToList();
 
-        var incomingIds = externalEvents.Select(e => e.IgdbId).ToList();
-        var existingItd = (await _context.Events
+        var incomingIds = distinctExternal.Select(e => e.IgdbId).ToList();
+        var existingEvents = await _context.Events
             .Where(e => incomingIds.Contains(e.IgdbId))
-            .Select(e => e.IgdbId)
-            .ToListAsync()).ToHashSet();
+            .Include(e => e.Games)
+            .ToDictionaryAsync(e => e.IgdbId);
 
-        var newExternalEvents = externalEvents
-            .DistinctBy(e => e.IgdbId)
-            .Where(e => !existingItd.Contains(e.IgdbId))
+        var existingIds = existingEvents.Keys.ToHashSet();
+
+        var newExternalEvents = distinctExternal
+            .Where(e => !existingIds.Contains(e.IgdbId))
             .ToList();
-        if (!newExternalEvents.Any()) return;
 
-        var newEvents = newExternalEvents.Select(MapToEntity).ToList();
+        if (newExternalEvents.Any())
+        {
+            var newEvents = newExternalEvents.Select(MapToEntity).ToList();
 
-        var names = newEvents.Select(e => e.NormalizedName).Distinct().ToArray();
-        var resolution = await ResolveSeriesAsync(names);
+            var names = newEvents.Select(e => e.NormalizedName).Distinct().ToArray();
+            var resolution = await ResolveSeriesAsync(names);
 
-        AssignEventSeries(newEvents, resolution);
-        
-        _context.Events.AddRange(newEvents);
-        await _context.SaveChangesAsync();
-        
-        _logger.LogInformation($"Added {newEvents.Count} new events");
+            AssignEventSeries(newEvents, resolution);
+
+            _context.Events.AddRange(newEvents);
+            _logger.LogInformation("Added {Count} new events", newEvents.Count);
+        }
+
+        var toUpdate = new List<Event>();
+        foreach (var dto in distinctExternal)
+        {
+            if (!existingEvents.TryGetValue(dto.IgdbId, out var existing)) continue;
+            if (EventChangeDetector.HasChanges(dto, existing))
+            {
+                existing.Status = EventSyncStatus.ToUpdate;
+                toUpdate.Add(existing);
+            }
+        }
+
+        if (toUpdate.Any())
+        {
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Marked {Count} events for update", toUpdate.Count);
+        }
     }
 
     private Event MapToEntity(IgdbDiscoverEventDto dto)

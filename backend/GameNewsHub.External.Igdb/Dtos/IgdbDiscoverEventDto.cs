@@ -10,4 +10,5 @@ public class IgdbDiscoverEventDto
     [JsonPropertyName("end_time")] public long? EndTime { get; set; }
     public string? Description { get; set; } = string.Empty;
     [JsonPropertyName("live_stream_url")] public string? LiveStreamUrl { get; set; } = string.Empty;
+    public List<GameIdContainer>? Games { get; set; }
 }

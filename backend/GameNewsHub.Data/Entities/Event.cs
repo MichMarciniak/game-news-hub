@@ -30,5 +30,6 @@ public enum EventSyncStatus
 {
     Pending, //czeka na pobranie danych
     Ready, // wszystkie dane są
-    NoData // dane niepełne - prawdopodobnie jeszcze się nie zakończył
+    NoData, // dane niepełne - prawdopodobnie jeszcze się nie zakończył
+    ToUpdate //wykryto zmianę w discovery, wymaga ponownej hydratacji
 }
