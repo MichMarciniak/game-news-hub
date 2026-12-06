@@ -5,7 +5,7 @@
 set -e
 
 # Check if this is the first run (check for a marker file)
-MARKER_FILE="/app/.initial_sync_done"
+MARKER_FILE="/tmp/.initial_sync_done"
 
 if [ ! -f "$MARKER_FILE" ]; then
     echo "First run detected - running initial full sync (365 days)"
