@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useGetGenres, useGetPlatformsGroups } from '@/api/generated'
 import { useProfileService } from '@/features/profile/services/useProfileService'
 import { useWishlist } from '@/composables/useWishlist'
@@ -8,7 +8,7 @@ import PasswordChange from '@/features/auth/pages/PasswordChangePage.vue'
 import GenreFollowCard from '@/features/genres/GenreFollowCard.vue'
 import PlatformFollowCard from '@/features/platforms/PlatformFollowCard.vue'
 import Settings from '@/features/profile/components/Settings.vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import SteamContainer from '@/features/profile/steam/SteamContainer.vue'
 import GoogleContainer from '@/features/profile/google/GoogleContainer.vue'
 import GameGrid from '@/features/games/components/GameGrid.vue'
@@ -17,6 +17,7 @@ import GameCardWishlist from '@/features/games/components/GameCardWishlist.vue'
 import EventItem from '@/features/events/components/EventItem.vue'
 import Button from 'openvue/button'
 
+const route = useRoute()
 const router = useRouter()
 
 const {
@@ -34,7 +35,24 @@ const { followedGames, gamesPending, followedEvents, eventsPending } = useUserFo
 const {data: platforms} = useGetPlatformsGroups()
 const {data: genres} = useGetGenres()
 
-const activeTab = ref('settings')
+const validTabs = ['settings', 'followed-games', 'followed-events', 'wishlist', 'genres', 'platforms']
+
+const activeTab = ref<string>('settings')
+
+onMounted(() => {
+  const tab = route.query.tab as string
+  if (validTabs.includes(tab)) {
+    activeTab.value = tab
+  }
+})
+
+watch(activeTab, (val) => {
+  router.replace({ query: { ...route.query, tab: val } })
+})
+
+function onTabChange(val: string | number) {
+  activeTab.value = String(val)
+}
 
 function onLogout(fn: Function) {
   fn()
@@ -62,7 +80,7 @@ function onLogout(fn: Function) {
 
     <!-- Right column: tabs -->
     <div class="flex flex-col gap-6">
-      <Tabs :value="activeTab" class="mt-2">
+      <Tabs :value="activeTab" @update:value="onTabChange" class="mt-2">
         <TabList class="flex flex-wrap gap-2">
           <Tab value="settings">Settings</Tab>
           <Tab value="followed-games">Followed games</Tab>

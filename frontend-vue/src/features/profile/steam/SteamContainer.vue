@@ -38,7 +38,7 @@ onMounted(() => {
       detail: errorMessage ?? errorCode ?? 'Failed to connect Steam account',
       life: 5000
     })
-    router.replace({ query: { steam: undefined, code: undefined, message: undefined } })
+    router.replace({ query: { ...route.query, steam: undefined, code: undefined, message: undefined } })
     return
   }
 
