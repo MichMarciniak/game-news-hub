@@ -14,7 +14,7 @@ const {isAdmin} = storeToRefs(authStore)
 const adminPanelRef = useTemplateRef('adminPanelRef')
 
 function handleOpen() {
-  adminPanelRef.value.openPanel()
+  adminPanelRef.value?.openPanel()
 }
 
 </script>

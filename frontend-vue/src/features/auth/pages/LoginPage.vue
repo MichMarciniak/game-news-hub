@@ -52,13 +52,13 @@ const onSubmit = async (values: unknown) => {
           <div class="w-full border-t border-surface"></div>
         </div>
         <div class="relative flex justify-center text-sm">
-          <span class="px-2 bg-white dark:bg-surface-900 text-muted-color">Or</span>
+          <span class="px-2 bg-primary-contrast text-muted-color">Or</span>
         </div>
       </div>
 
       <button
         @click="handleGoogleLogin"
-        class="flex items-center justify-center gap-2 w-full px-4 py-2 rounded-border border-2 border-surface bg-white dark:bg-surface-800 hover:bg-surface-100 dark:hover:bg-surface-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        class="flex items-center justify-center gap-2 w-full px-4 py-2 rounded-border border-2 border-surface bg-secondary hover:bg-highlight dark:bg-surface-800 dark:hover:bg-surface-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         type="button"
       >
         <img src="@/assets/google/google_icon.svg" alt="Google" class="w-5 h-5" />

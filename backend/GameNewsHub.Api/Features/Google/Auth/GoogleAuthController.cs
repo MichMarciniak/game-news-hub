@@ -35,7 +35,7 @@ public class GoogleAuthController : ControllerBase
         return Challenge(props, GoogleDefaults.AuthenticationScheme);
     }
 
-    [HttpGet("callback")]
+    [HttpGet("callback-completed")]
     [ProducesResponseType(StatusCodes.Status302Found)]
     [EnableRateLimiting("AuthStrict")]
     public async Task<IActionResult> Callback()
@@ -137,6 +137,7 @@ public class GoogleAuthController : ControllerBase
             parameters["message"] = outcome.Message;
         }
 
-        return QueryHelpers.AddQueryString($"{_frontendOptions.Url}auth/callback", parameters);
+        var baseUrl = _frontendOptions.Url.TrimEnd('/');
+        return QueryHelpers.AddQueryString($"{baseUrl}/auth/callback", parameters);
     }
 }

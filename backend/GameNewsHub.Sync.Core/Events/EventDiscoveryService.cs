@@ -61,6 +61,7 @@ public class EventDiscoveryService
             AssignEventSeries(newEvents, resolution);
 
             _context.Events.AddRange(newEvents);
+            await _context.SaveChangesAsync();
             _logger.LogInformation("Added {Count} new events", newEvents.Count);
         }
 

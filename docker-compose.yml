@@ -1,0 +1,104 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: game_news_hub
+      POSTGRES_USER: game_news_hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U game_news_hub -d game_news_hub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrator:
+    build:
+      context: ./backend
+      dockerfile: GameNewsHub.Migrator/Dockerfile
+    environment:
+      - Database__DefaultConnection=Host=postgres;Database=game_news_hub;Username=game_news_hub;Password=${POSTGRES_PASSWORD:-changeme}
+      - Seq__Url=http://seq:5341
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sync:
+    build:
+      context: ./backend
+      dockerfile: GameNewsHub.Sync/Dockerfile
+    environment:
+      - Database__DefaultConnection=Host=postgres;Database=game_news_hub;Username=game_news_hub;Password=${POSTGRES_PASSWORD:-changeme}
+      - Seq__Url=http://seq:5341
+      - Igdb__ClientId=${IGDB_CLIENT_ID}
+      - Igdb__ClientSecret=${IGDB_CLIENT_SECRET}
+      - Igdb__BaseUrl=https://api.igdb.com/v4/
+      - Igdb__TokenUrl=https://id.twitch.tv/oauth2/token
+      - SyncRange__Days=30
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: GameNewsHub.Api/Dockerfile
+    environment:
+      - Database__DefaultConnection=Host=postgres;Database=game_news_hub;Username=game_news_hub;Password=${POSTGRES_PASSWORD:-changeme}
+      - Seq__Url=http://seq:5341
+      - Igdb__ClientId=${IGDB_CLIENT_ID}
+      - Igdb__ClientSecret=${IGDB_CLIENT_SECRET}
+      - Igdb__BaseUrl=https://api.igdb.com/v4/
+      - Igdb__TokenUrl=https://id.twitch.tv/oauth2/token
+      - GoogleAuth__ClientId=${GOOGLE_CLIENT_ID}
+      - GoogleAuth__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - Steam__Key=${STEAM_KEY}
+      - Steam__Realm=http://localhost:3000
+      - Steam__ReturnTo=http://localhost:3000/api/steam/auth/callback
+      - Frontend__Url=http://localhost:3000
+      - Jwt__Issuer=game-news-hub
+      - Jwt__Audience=game-news-hub
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend-vue
+      dockerfile: Dockerfile
+    ports:
+      - "3000:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional: Seq for logging
+  seq:
+    image: datalust/seq:latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SEQ_FIRSTRUN_ADMINPASSWORD=admin
+    ports:
+      - "5341:80"
+    volumes:
+      - seq_data:/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  seq_data:
