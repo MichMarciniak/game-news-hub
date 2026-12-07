@@ -81,6 +81,8 @@ services.AddRecommendation();
 services.AddFeatureServices();
 services.AddBackgroundServices();
 
+services.AddHealthChecks();
+
 // OPENAPI
 
 services.AddOpenApi(options =>
@@ -214,5 +216,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 await app.RunAsync();
