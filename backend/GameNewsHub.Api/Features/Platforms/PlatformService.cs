@@ -28,22 +28,9 @@ public class PlatformService
 
     public async Task<List<PlatformGroupWithPlatformsDto>> GetPlatformGroupsFull()
     {
-        var groups = await _context.PlatformGroups
-            .Include(pg => pg.Platforms)
+        return await _context.PlatformGroups
+            .ProjectToDtoWithPlatforms()
             .ToListAsync();
-
-        return groups
-            .Select(group =>
-            {
-                var platforms = group.Platforms
-                    .Select(PlatformMapper.ToDto)
-                    .ToList();
-
-                var dto = PlatformMapper.ToDtoWithPlatforms(group);
-                dto.Platforms = platforms;
-                return dto;
-            })
-            .ToList();
     }
 
 }

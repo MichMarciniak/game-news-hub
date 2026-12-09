@@ -38,22 +38,13 @@ public class EventService
 
     public async Task<ErrorOr<EventDetailDto>> GetEventDetails(int eventId)
     {
-        var e = await _context.Events
+        var result = await _context.Events
             .AsSplitQuery()
-            .Include(e => e.Games)
-            .Include(e => e.Series)
-            .ThenInclude(s => s.Events)
-            .FirstOrDefaultAsync(e => e.Id == eventId);
+            .Where(e => e.Id == eventId)
+            .ProjectToDetailDto()
+            .FirstOrDefaultAsync();
 
-        if (e == null) return Error.NotFound("Event.NotFound", $"Event {eventId} not found");
-
-        var relatedEvents = e.Series?.Events
-            .Where(se => se.Id != e.Id)
-            .Select(EventMapper.ToListNameDto)
-            .ToList() ?? [];
-
-        var result = EventMapper.ToDetailDto(e);
-        result.RelatedEvents = relatedEvents;
+        if (result == null) return Error.NotFound("Event.NotFound", $"Event {eventId} not found");
         return result;
     }
 

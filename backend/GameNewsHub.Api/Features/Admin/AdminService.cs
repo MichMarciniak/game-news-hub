@@ -59,7 +59,6 @@ public class AdminService
     public async Task<ErrorOr<Success>> ReassignEventToSeries(int eventId, int seriesId)
     {
         var evt = await _context.Events
-            .Include(e => e.Series)
             .FirstOrDefaultAsync(e => e.Id == eventId);
 
         if (evt == null)
@@ -109,28 +108,13 @@ public class AdminService
 
         var total = await dbQuery.CountAsync();
 
-        var series = await dbQuery
+        var items = await dbQuery
             .OrderByDescending(s => s.Events.Max(e => e.StartTime))
             .ThenBy(s => s.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Include(s => s.Events)
+            .ProjectToAdminDto()
             .ToListAsync();
-
-        var items = series
-            .Select(s =>
-            {
-                var result = SeriesMapper.ToAdminDto(s);
-                result.DisplayName = s.Events
-                    .OrderByDescending(e => e.StartTime)
-                    .Select(e => e.NormalizedName)
-                    .FirstOrDefault() ?? string.Empty;
-                result.Events = s.Events
-                    .Select(EventMapper.ToListItemDto)
-                    .ToList();
-                return result;
-            })
-            .ToList();
 
         return new SearchDto<AdminSeriesDto>
         {

@@ -1,26 +1,30 @@
-using GameNewsHub.Contracts.Genres;
 using GameNewsHub.Contracts.Games;
 using GameNewsHub.Contracts.Platforms;
 using GameNewsHub.Data.Entities;
 using Riok.Mapperly.Abstractions;
-using System.Linq;
-using GameNewsHub.Api.Features.Genres;
-using GameNewsHub.Api.Features.Platforms;
 
 namespace GameNewsHub.Api.Features.Games;
 
 [Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
-[UseStaticMapper(typeof(GenreMapper))]
-[UseStaticMapper(typeof(PlatformMapper))]
 public static partial class GameMapper
 {
-    [MapperIgnoreTarget(nameof(GameDetailDto.Genres))]
-    [MapperIgnoreTarget(nameof(GameDetailDto.Addons))]
+    [MapProperty(nameof(Game.ChildGames), nameof(GameDetailDto.Addons))]
     [MapperIgnoreTarget(nameof(GameDetailDto.PlatformGroups))]
-    [MapperIgnoreTarget(nameof(GameDetailDto.ParentGame))]
     public static partial GameDetailDto ToDetailDto(Game source);
 
     public static partial GameListItemDto ToListItemDto(Game source);
-    public static partial ParentGameDto ToParentGameDto(Game source);
     public static partial IQueryable<GameListItemDto> ProjectToListItemDto(this IQueryable<Game> query);
+
+    public static partial ParentGameDto ToParentGameDto(Game source);
+
+    internal static partial IQueryable<GameDetailsWithPlatforms> ProjectToDetailWithPlatforms(this IQueryable<Game> query);
+
+    [MapPropertyFromSource(nameof(GameDetailsWithPlatforms.Details))]
+    private static partial GameDetailsWithPlatforms MapDetailsWithPlatforms(Game source);
+
+    [MapPropertyFromSource(nameof(GamePlatform.Platform))]
+    private static partial GamePlatform MapPlatform(Platform source);
+
+    internal sealed record GameDetailsWithPlatforms(GameDetailDto Details, List<GamePlatform> Platforms);
+    internal sealed record GamePlatform(int PlatformGroupId, string PlatformGroupName, PlatformDto Platform);
 }

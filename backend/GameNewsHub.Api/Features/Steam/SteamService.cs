@@ -108,12 +108,18 @@ public class SteamService
         var allGames = await GetOrSyncGamesBySteamIdsAsync(steamAppIds);
         
         var user = await _context.Users
-            .Include(u => u.WishlistedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
             return Error.NotFound("User not found");
 
-        var newGames = allGames.ExceptBy(user.WishlistedGames.Select(g => g.Id), g => g.Id);
+        var gameIds = allGames.Select(g => g.Id).ToArray();
+        var wishlistedIds = await _context.Entry(user)
+            .Collection(u => u.WishlistedGames)
+            .Query()
+            .Where(g => gameIds.Contains(g.Id))
+            .Select(g => g.Id)
+            .ToListAsync();
+        var newGames = allGames.ExceptBy(wishlistedIds, g => g.Id).ToList();
 
         foreach (var game in newGames)
         {
@@ -125,7 +131,7 @@ public class SteamService
 
         return new WishlistDto
         {
-            ImportedCount = newGames.Count(),
+            ImportedCount = newGames.Count,
             AllCount = steamAppIds.Count
         };
     }
@@ -133,21 +139,21 @@ public class SteamService
     private async Task<ErrorOr<string>> ValidateUserSteamIdAsync(int userId)
     {
         var user = await _context.Users
-            .Include(u => u.SteamProfile)
-            .FirstOrDefaultAsync(u => u.Id == userId);
+            .Where(u => u.Id == userId)
+            .Select(u => new { SteamId = u.SteamProfile == null ? (ulong?)null : u.SteamProfile.SteamId })
+            .FirstOrDefaultAsync();
         
         if (user == null)
         {
             return Error.NotFound("User not found");
         }
 
-        var steamProfile = user.SteamProfile;
-        if (steamProfile == null)
+        if (user.SteamId is not { } steamId)
         {
             return Error.Failure("Account is not connected to steam");
         }
 
-        return steamProfile.SteamId.ToString();
+        return steamId.ToString();
     }
     private async Task<List<Game>> GetOrSyncGamesBySteamIdsAsync(List<ulong> steamAppIds)
     {

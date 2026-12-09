@@ -2,9 +2,9 @@ using ErrorOr;
 using GameNewsHub.Api.Configuration;
 using GameNewsHub.Api.Features.Events;
 using GameNewsHub.Api.Features.Genres;
-using GameNewsHub.Api.Features.Platforms;
 using GameNewsHub.Contracts;
 using GameNewsHub.Contracts.Games;
+using GameNewsHub.Contracts.Platforms;
 using GameNewsHub.Contracts.Shared;
 using GameNewsHub.Data;
 using GameNewsHub.Data.Entities;
@@ -118,50 +118,24 @@ public class GameService
 
     public async Task<ErrorOr<GameDetailDto>> GetGameDetailsAsync(int gameId)
     {
-        // it's slower with split query
         var game = await _context.Games
-            .AsSingleQuery()
-            .Include(g => g.ChildGames)
-            .Include(g => g.ParentGame)
-            .Include(g => g.Platforms)
-            .ThenInclude(pg => pg.PlatformGroup)
-            .Include(g => g.Genres)
-            .FirstOrDefaultAsync(g => g.Id == gameId);
+            .Where(g => g.Id == gameId)
+            .ProjectToDetailWithPlatforms()
+            .FirstOrDefaultAsync();
 
         if (game == null) return Error.NotFound("Game.NotFound", $"Game with id {gameId} not found.");
 
-        // ???
-        var platformGroups = game.Platforms
-            .GroupBy(p => p.PlatformGroup)
-            .Select(pg =>
+        game.Details.PlatformGroups = game.Platforms
+            .GroupBy(platform => new { platform.PlatformGroupId, platform.PlatformGroupName })
+            .Select(group => new PlatformGroupWithPlatformsDto
             {
-                var platforms = pg
-                    .Select(PlatformMapper.ToDto)
-                    .ToList();
-
-                var dto = PlatformMapper.ToDtoWithPlatforms(pg.Key);
-                dto.Platforms = platforms;
-                return dto;
+                Id = group.Key.PlatformGroupId,
+                Name = group.Key.PlatformGroupName,
+                Platforms = group.Select(platform => platform.Platform).ToList()
             })
             .ToList();
 
-        var genres = game.Genres
-            .Select(GenreMapper.ToDto)
-            .ToList();
-        var addons = game.ChildGames
-            .Select(GameMapper.ToListItemDto)
-            .ToList();
-        var parent = game.ParentGame;
-        var parentGame = parent is null
-            ? null
-            : GameMapper.ToParentGameDto(parent);
-
-        var result = GameMapper.ToDetailDto(game);
-        result.Genres = genres;
-        result.Addons = addons;
-        result.PlatformGroups = platformGroups;
-        result.ParentGame = parentGame;
-        return result;
+        return game.Details;
     }
 
     public async Task<List<GameListItemDto>> GetGameAddons(int gameId)

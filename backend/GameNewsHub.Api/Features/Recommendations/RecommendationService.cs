@@ -70,10 +70,32 @@ public class RecommendationService
             : new List<int>();
 
         // kandydaci: eventy zachodzace na zakres (jak w GetEvents)
-        var events = await EventsWithGames()
+        var events = await _context.Events
+            .AsNoTracking()
+            .AsSplitQuery()
             .Where(e => !followedEventIds.Contains(e.Id))
             .Where(e => e.StartTime <= rangeTo)
             .Where(e => (e.EndTime ?? e.StartTime) >= rangeFrom)
+            .Select(e => new Event
+            {
+                Id = e.Id,
+                Name = e.Name,
+                FollowerCount = e.FollowerCount,
+                StartTime = e.StartTime,
+                EndTime = e.EndTime,
+                EventSeriesId = e.EventSeriesId,
+                Games = e.Games.Select(g => new Game
+                {
+                    Id = g.Id,
+                    ParentGameId = g.ParentGameId,
+                    Genres = g.Genres.Select(genre => new Genre { Id = genre.Id }).ToList(),
+                    Platforms = g.Platforms.Select(platform => new Platform
+                    {
+                        Id = platform.Id,
+                        PlatformGroupId = platform.PlatformGroupId
+                    }).ToList()
+                }).ToList()
+            })
             .ToListAsync(ct);
 
         if (events.Count == 0)
@@ -139,11 +161,4 @@ public class RecommendationService
 
         return scored;
     }
-
-    private IQueryable<Event> EventsWithGames() =>
-        _context.Events
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Include(e => e.Games).ThenInclude(g => g.Genres)
-            .Include(e => e.Games).ThenInclude(g => g.Platforms);
 }

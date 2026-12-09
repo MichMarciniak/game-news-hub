@@ -32,9 +32,7 @@ public class UserProfileService
         if (user == null)
             return Error.NotFound("User.NotFound", $"User {userId} not found");
 
-        var settings = ProfileMapper.ToSettingsDto(user);
         var result = ProfileMapper.ToDto(user);
-        result.Settings = settings;
         result.IsAdmin = false;
         result.IsSteamConnected = user.SteamProfileId.HasValue;
         result.IsGoogleConnected = (await _userManager.GetLoginsAsync(user))
@@ -57,25 +55,20 @@ public class UserProfileService
 
     public async Task<ErrorOr<FullProfileDto>> GetFullProfile(int userId)
     {
-        var user = await _context.Users
+        var profile = await _context.Users
             .AsNoTracking()
             .AsSplitQuery()
-            .Include(u => u.FollowedEvents)
-            .Include(u => u.FollowedGames)
-            .Include(u => u.FollowedGenres)
-            .Include(u => u.FollowedPlatformGroups)
-            .Include(u => u.WishlistedGames)
-            .FirstOrDefaultAsync(u => u.Id == userId);
+            .Where(u => u.Id == userId)
+            .ProjectToFullProfileWithUser()
+            .FirstOrDefaultAsync();
 
-        if (user == null)
+        if (profile == null)
             return Error.NotFound("User.NotFound", $"User {userId} not found");
 
-        var settings = ProfileMapper.ToSettingsDto(user);
-        var result = ProfileMapper.ToFullDto(user);
-        result.Settings = settings;
-        result.IsSteamConnected = user.SteamProfileId.HasValue;
-        result.IsAdmin = await _userManager.IsInRoleAsync(user, Roles.Admin);
-        result.IsGoogleConnected = (await _userManager.GetLoginsAsync(user))
+        var result = profile.Profile;
+        result.IsSteamConnected = profile.User.SteamProfileId.HasValue;
+        result.IsAdmin = await _userManager.IsInRoleAsync(profile.User, Roles.Admin);
+        result.IsGoogleConnected = (await _userManager.GetLoginsAsync(profile.User))
             .Any(l => l.LoginProvider == "Google");
         return result;
     }
