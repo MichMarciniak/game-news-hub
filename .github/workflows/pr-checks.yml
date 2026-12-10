@@ -43,12 +43,12 @@ jobs:
           cache-dependency-path: frontend-vue/package-lock.json
       - name: Install dependencies
         id: install
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Build frontend
         run: npm run build
       - name: Run Oxlint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm exec -- oxlint .
+        run: npm exec --no -- oxlint .
       - name: Run ESLint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm exec -- eslint .
+        run: npm exec --no -- eslint .
