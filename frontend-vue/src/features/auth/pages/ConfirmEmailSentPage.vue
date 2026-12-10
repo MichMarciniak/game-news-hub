@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useResendEmailService } from '@/features/auth/services/useResendEmailService'
 import AuthPageWrapper from '@/features/auth/components/AuthPageWrapper.vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { useRoute } from 'vue-router'
 import Button from 'openvue/button'
 
 const route = useRoute()

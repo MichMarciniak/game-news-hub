@@ -22,9 +22,6 @@ const router = useRouter()
 
 const {
   user,
-  isAuthenticated,
-  settingsConf,
-  updateSetting,
   logout,
   logoutAll
 } = useProfileService()
@@ -54,7 +51,7 @@ function onTabChange(val: string | number) {
   activeTab.value = String(val)
 }
 
-function onLogout(fn: Function) {
+function onLogout(fn: () => void) {
   fn()
   router.push({name: 'home'})
 }

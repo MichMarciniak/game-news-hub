@@ -12,4 +12,5 @@ export interface SteamGameWrapperDto {
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   found?: number | string;
   games?: SteamGameDto[];
+  igdbUnavailable?: boolean;
 }

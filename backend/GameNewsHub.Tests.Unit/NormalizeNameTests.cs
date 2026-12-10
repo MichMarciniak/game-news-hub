@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentAssertions;
+using GameNewsHub.Sync.Core.Events.Normalizers;
 
 namespace GameNewsHub.Tests.Unit;
 

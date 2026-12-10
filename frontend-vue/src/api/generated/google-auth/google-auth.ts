@@ -91,14 +91,14 @@ export function useGetAuthGoogleLoginRedirect<TData = Awaited<ReturnType<typeof 
 
 
 
-export const getAuthGoogleCallback = (
+export const getAuthGoogleCallbackCompleted = (
 
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
 
       return customInstance<unknown>(
-      {url: `/auth/google/callback`, method: 'GET', signal
+      {url: `/auth/google/callback-completed`, method: 'GET', signal
     },
       options);
     }
@@ -106,42 +106,42 @@ export const getAuthGoogleCallback = (
 
 
 
-export const getGetAuthGoogleCallbackQueryKey = () => {
+export const getGetAuthGoogleCallbackCompletedQueryKey = () => {
     return [
-    'auth','google','callback'
+    'auth','google','callback-completed'
     ] as const;
     }
 
 
-export const getGetAuthGoogleCallbackQueryOptions = <TData = Awaited<ReturnType<typeof getAuthGoogleCallback>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallback>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetAuthGoogleCallbackCompletedQueryOptions = <TData = Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>, TError = void>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  getGetAuthGoogleCallbackQueryKey();
+  const queryKey =  getGetAuthGoogleCallbackCompletedQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthGoogleCallback>>> = ({ signal }) => getAuthGoogleCallback(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>> = ({ signal }) => getAuthGoogleCallbackCompleted(requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallback>>, TError, TData>
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>, TError, TData>
 }
 
-export type GetAuthGoogleCallbackQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthGoogleCallback>>>
-export type GetAuthGoogleCallbackQueryError = void
+export type GetAuthGoogleCallbackCompletedQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>>
+export type GetAuthGoogleCallbackCompletedQueryError = void
 
 
 
-export function useGetAuthGoogleCallback<TData = Awaited<ReturnType<typeof getAuthGoogleCallback>>, TError = void>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallback>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export function useGetAuthGoogleCallbackCompleted<TData = Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>, TError = void>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthGoogleCallbackCompleted>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetAuthGoogleCallbackQueryOptions(options)
+  const queryOptions = getGetAuthGoogleCallbackCompletedQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

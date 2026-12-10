@@ -112,9 +112,10 @@ public class RecommendationService
         var upcomingScored = await ScoreGroupAsync(profile, upcoming, isUpcoming: true, ct);
         var archivedScored = await ScoreGroupAsync(profile, archived, isUpcoming: false, ct);
 
-        // Combine and sort all scored events
+        // Keep only positive scores, including when filling the minimum result count.
         var allScored = upcomingScored.Select(r => (Result: r, IsUpcoming: true))
             .Concat(archivedScored.Select(r => (Result: r, IsUpcoming: false)))
+            .Where(x => x.Result.FinalScore > 0f)
             .OrderByDescending(x => x.Result.FinalScore)
             .ToList();
 

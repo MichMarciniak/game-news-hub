@@ -16,7 +16,7 @@ const hasSteamQuery = computed(() =>
 
 const authStore = useAuthStore()
 const toast = useToast()
-const { isSteamConnected, steamUrl, isPending, handleSteamConnect, importSteamWishlist, importSteamGames, batchFollowGames, importedGames, showImportModal, sortedGames, sortBy, sortDesc, isImportingWishlist, isImportingGames, isBatchFollowing } = useSteamService()
+const { isSteamConnected, steamUrl, handleSteamConnect, importSteamWishlist, importSteamGames, batchFollowGames, showImportModal, sortedGames, isBatchFollowing } = useSteamService()
 
 // Auto-refresh user data when coming back from Steam callback with query params
 onMounted(() => {
@@ -46,22 +46,6 @@ onMounted(() => {
     handleSteamConnect()
   }
 })
-
-const setSort = (key: 'playtime' | 'name' | 'lastPlayed') => {
-  if (sortBy.value === key) {
-    sortDesc.value = !sortDesc.value
-  } else {
-    sortBy.value = key
-    sortDesc.value = true
-  }
-}
-
-const handleBatchFollow = () => {
-  const ids = sortedGames.value.map(g => g.id).filter((id): id is number => id != null)
-  if (ids.length > 0) {
-    batchFollowGames(ids)
-  }
-}
 </script>
 
 <template>

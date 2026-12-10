@@ -1,0 +1,54 @@
+name: PR checks
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend build and tests
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore dependencies
+        run: dotnet restore GameNewsHub.sln
+      - name: Build backend
+        run: dotnet build GameNewsHub.sln --configuration Release --no-restore
+      - name: Run unit and integration tests
+        run: dotnet test GameNewsHub.sln --configuration Release --no-build
+
+  frontend:
+    name: Frontend build and lint
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend-vue
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - name: Install dependencies
+        id: install
+        run: npm ci --ignore-scripts
+      - name: Build frontend
+        run: npm run build
+      - name: Run Oxlint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm exec --no -- oxlint .
+      - name: Run ESLint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm exec --no -- eslint .

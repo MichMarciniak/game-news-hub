@@ -21,6 +21,7 @@ import {
 } from 'vue';
 
 import type {
+  ProblemDetails,
   SteamGameWrapperDto,
   WishlistDto
 } from '../models';
@@ -54,7 +55,7 @@ export const getGetSteamImportGamesQueryKey = () => {
     }
 
 
-export const getGetSteamImportGamesQueryOptions = <TData = Awaited<ReturnType<typeof getSteamImportGames>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportGames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetSteamImportGamesQueryOptions = <TData = Awaited<ReturnType<typeof getSteamImportGames>>, TError = ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportGames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -73,11 +74,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSteamImportGamesQueryResult = NonNullable<Awaited<ReturnType<typeof getSteamImportGames>>>
-export type GetSteamImportGamesQueryError = unknown
+export type GetSteamImportGamesQueryError = ProblemDetails
 
 
 
-export function useGetSteamImportGames<TData = Awaited<ReturnType<typeof getSteamImportGames>>, TError = unknown>(
+export function useGetSteamImportGames<TData = Awaited<ReturnType<typeof getSteamImportGames>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportGames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -118,7 +119,7 @@ export const getGetSteamImportWishlistQueryKey = () => {
     }
 
 
-export const getGetSteamImportWishlistQueryOptions = <TData = Awaited<ReturnType<typeof getSteamImportWishlist>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportWishlist>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetSteamImportWishlistQueryOptions = <TData = Awaited<ReturnType<typeof getSteamImportWishlist>>, TError = ProblemDetails>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportWishlist>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -137,11 +138,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSteamImportWishlistQueryResult = NonNullable<Awaited<ReturnType<typeof getSteamImportWishlist>>>
-export type GetSteamImportWishlistQueryError = unknown
+export type GetSteamImportWishlistQueryError = ProblemDetails
 
 
 
-export function useGetSteamImportWishlist<TData = Awaited<ReturnType<typeof getSteamImportWishlist>>, TError = unknown>(
+export function useGetSteamImportWishlist<TData = Awaited<ReturnType<typeof getSteamImportWishlist>>, TError = ProblemDetails>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSteamImportWishlist>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

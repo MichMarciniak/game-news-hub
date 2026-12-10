@@ -4,7 +4,20 @@ import { useMutation } from '@tanstack/vue-query'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useToast } from 'openvue'
+import { isAxiosError } from 'axios'
 import type { SteamGameDto } from '@/api/generated/models'
+
+function getSteamImportError(error: unknown, fallback: string) {
+  if (
+    isAxiosError<{ type?: string; detail?: string }>(error) &&
+    error.response?.status === 503 &&
+    error.response.data?.type === 'Steam.Unavailable'
+  ) {
+    return error.response.data.detail ?? fallback
+  }
+
+  return fallback
+}
 
 export function useSteamService() {
   const authStore = useAuthStore()
@@ -29,39 +42,41 @@ export function useSteamService() {
   const sortedGames = computed(() => {
     const games = [...importedGames.value]
     return games.sort((a, b) => {
-      let aVal: any, bVal: any
-      if (sortBy.value === 'playtime') {
-        aVal = Number(a.playtimeForeverMinutes) || 0
-        bVal = Number(b.playtimeForeverMinutes) || 0
-      } else if (sortBy.value === 'name') {
-        aVal = (a.title ?? '').toLowerCase()
-        bVal = (b.title ?? '').toLowerCase()
-      } else {
-        aVal = new Date(a.lastPlayed ?? '').getTime()
-        bVal = new Date(b.lastPlayed ?? '').getTime()
+      const direction = sortDesc.value ? -1 : 1
+      if (sortBy.value === 'name') {
+        return direction * (a.title ?? '').localeCompare(b.title ?? '', undefined, { sensitivity: 'base' })
       }
-      if (sortDesc.value) return bVal - aVal > 0 ? 1 : bVal - aVal < 0 ? -1 : 0
-      return aVal - bVal > 0 ? 1 : aVal - bVal < 0 ? -1 : 0
+
+      if (sortBy.value === 'playtime') {
+        return direction * ((Number(a.playtimeForeverMinutes) || 0) - (Number(b.playtimeForeverMinutes) || 0))
+      }
+
+      return direction * (new Date(a.lastPlayed ?? '').getTime() - new Date(b.lastPlayed ?? '').getTime())
     })
   })
+
+  const showImportResult = (igdbUnavailable: boolean | undefined, summary: string, detail: string) => {
+    toast.add({
+      severity: igdbUnavailable ? 'warn' : 'success',
+      summary: igdbUnavailable ? 'Steam import may be incomplete' : summary,
+      detail: igdbUnavailable ? `${detail}. IGDB is unavailable, so some games may be missing.` : detail,
+      life: 5000
+    })
+  }
 
   const importWishlistMutation = useMutation({
     mutationFn: () => getSteamImportWishlist(),
     onSuccess: (data) => {
       const count = data?.importedCount ?? 0
       const total = data?.allCount ?? 0
-      toast.add({
-        severity: 'success',
-        summary: 'Wishlist imported',
-        detail: `Imported ${count} of ${total} games from Steam wishlist`,
-        life: 5000
-      })
+      showImportResult(data?.igdbUnavailable, 'Wishlist imported',
+        `Imported ${count} of ${total} games from Steam wishlist`)
     },
-    onError: () => {
+    onError: (error) => {
       toast.add({
         severity: 'error',
         summary: 'Wishlist import failed',
-        detail: 'Failed to import wishlist from Steam',
+        detail: getSteamImportError(error, 'Failed to import wishlist from Steam'),
         life: 5000
       })
     }
@@ -74,18 +89,14 @@ export function useSteamService() {
       showImportModal.value = importedGames.value.length > 0
       const count = data?.found ?? 0
       const requested = data?.requested ?? 0
-      toast.add({
-        severity: 'success',
-        summary: 'Games imported',
-        detail: `Found ${count} of ${requested} games from Steam`,
-        life: 5000
-      })
+      showImportResult(data?.igdbUnavailable, 'Games imported',
+        `Found ${count} of ${requested} games from Steam`)
     },
-    onError: () => {
+    onError: (error) => {
       toast.add({
         severity: 'error',
         summary: 'Games import failed',
-        detail: 'Failed to import games from Steam',
+        detail: getSteamImportError(error, 'Failed to import games from Steam'),
         life: 5000
       })
     }

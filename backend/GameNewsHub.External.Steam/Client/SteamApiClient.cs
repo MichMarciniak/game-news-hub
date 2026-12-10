@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using GameNewsHub.External.Steam.Dtos;
 using GameNewsHub.External.Steam.Options;
 using Microsoft.AspNetCore.WebUtilities;
@@ -75,15 +76,16 @@ public class SteamApiClient
 
         var requestUrl = QueryHelpers.AddQueryString(relativeUrl, queryParams);
 
-        var response = await _httpClient.GetAsync(requestUrl);
+        using var response = await _httpClient.GetAsync(requestUrl);
 
         if (!response.IsSuccessStatusCode)
         {
             var error = await response.Content.ReadAsStringAsync();
             _logger.LogError(error);
-            throw new HttpRequestException("Steam api error");
+            throw new HttpRequestException("Steam api error", null, response.StatusCode);
         }
 
-        return await response.Content.ReadFromJsonAsync<T>();
+        return await response.Content.ReadFromJsonAsync<T>()
+            ?? throw new JsonException("Steam returned an empty JSON response.");
     }
 }

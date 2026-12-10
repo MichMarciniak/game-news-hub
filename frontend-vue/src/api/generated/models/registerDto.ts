@@ -10,4 +10,5 @@ export interface RegisterDto {
   /** @maxLength 100 */
   username: string;
   password: string;
+  confirmPassword: string;
 }

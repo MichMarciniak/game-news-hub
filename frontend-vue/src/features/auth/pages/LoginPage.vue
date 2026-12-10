@@ -9,7 +9,7 @@ import LoginForm from '../components/LoginForm.vue'
 const route = useRoute()
 const router = useRouter()
 
-const { login, loginError } = useLoginService()
+const { login } = useLoginService()
 const { saveRedirectPath, consumeRedirectPath } = useAuthRedirect()
 const errorMessage = ref('')
 

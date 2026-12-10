@@ -1,5 +1,6 @@
 ﻿using Bogus;
 using GameNewsHub.Data.Entities;
+using GameNewsHub.Sync.Core.Events.Normalizers;
 
 namespace GameNewsHub.Tests.Integration.TestData.Events;
 

@@ -7,7 +7,7 @@ import RegisterForm from '../components/RegisterForm.vue'
 
 const router = useRouter()
 
-const { registerUser, isRegisterPending, registerError } = useRegisterService()
+const { registerUser, isRegisterPending } = useRegisterService()
 const errorMessage = ref('')
 
 const handleGoogleLogin = () => {

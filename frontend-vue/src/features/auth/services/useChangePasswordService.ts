@@ -1,6 +1,6 @@
 import { usePostAuthChangePassword } from '@/api/generated'
 import { changePasswordSchema } from '@/features/auth/schemas'
-import type { ChangePasswordDto, ProblemDetails } from '@/api/generated/models'
+import type { ProblemDetails } from '@/api/generated/models'
 import { useToast } from 'openvue'
 import { ref } from 'vue'
 import { AxiosError } from 'axios'
@@ -13,12 +13,9 @@ export function useChangePasswordService() {
   const changeUserPassword = async (rawValues: unknown): Promise<void> => {
     return new Promise((resolve, reject) => {
       changePasswordError.value = null
-      const values = changePasswordSchema.parse(rawValues) as ChangePasswordDto & { confirmPassword?: string }
+      const { oldPassword, newPassword } = changePasswordSchema.parse(rawValues)
 
-      // confirmPassword is a frontend-only validation field, not sent to backend
-      const { confirmPassword, ...dto } = values
-
-      changePassword({ data: dto }, {
+      changePassword({ data: { oldPassword, newPassword } }, {
         onSuccess: () => {
           toast.add({ severity: 'success', summary: 'Password changed' })
           resolve()

@@ -13,8 +13,6 @@ export interface ProfileDto {
   createdAt?: string;
   settings?: SettingsDto;
   isAdmin?: boolean;
-  /** @nullable */
-  steamId?: string | null;
   isSteamConnected?: boolean;
   isGoogleConnected?: boolean;
 }

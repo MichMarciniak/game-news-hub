@@ -9,7 +9,7 @@ export function useWishlist() {
     query: { staleTime: Infinity }
   })
 
-  const wishlistIds = computed(() => new Set(wishlistData.value?.map((g: any) => String(g.id)) ?? []))
+  const wishlistIds = computed(() => new Set(wishlistData.value?.map(game => String(game.id)) ?? []))
 
   const { mutate: addToWishlist } = usePostUsersMeWishlistGamesGameId({
     mutation: {

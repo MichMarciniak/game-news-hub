@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useChangePasswordService } from '@/features/auth/services/useChangePasswordService'
-import { useAuthStore } from '@/stores/auth'
-import { storeToRefs } from 'pinia'
 import Password from 'openvue/password'
 import PasswordWithHints from '@/features/auth/PasswordWithHints.vue'
 import Button from 'openvue/button'

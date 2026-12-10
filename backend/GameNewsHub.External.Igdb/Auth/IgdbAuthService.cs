@@ -33,7 +33,7 @@ public class IgdbAuthService
             // check again
             if (!string.IsNullOrEmpty(_cachedToken) && DateTime.UtcNow < _expiresAt) return _cachedToken;
 
-            var response = await _httpClient.PostAsync(_options.TokenUrl, new FormUrlEncodedContent(new[]
+            using var response = await _httpClient.PostAsync(_options.TokenUrl, new FormUrlEncodedContent(new[]
             {
                 new KeyValuePair<string, string>("client_id", _options.ClientId),
                 new KeyValuePair<string, string>("client_secret", _options.ClientSecret),
@@ -44,7 +44,7 @@ public class IgdbAuthService
             var data = await response.Content.ReadFromJsonAsync<TwitchToken>();
 
             if (data is null || string.IsNullOrEmpty(data.AccessToken))
-                throw new Exception("Failed to get Twitch Access Token");
+                throw new HttpRequestException("Failed to get Twitch Access Token");
 
             _cachedToken = data.AccessToken;
             _expiresAt = DateTime.UtcNow.AddSeconds(data.ExpiresIn - 60);

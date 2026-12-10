@@ -6,6 +6,8 @@ import { OiAngleDown, OiAngleRight, OiAsterisk, OiMoon, OiSun } from '@openvue/o
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
+defineOptions({ name: 'AppHeader' })
+
 const route = useRoute()
 const isEventsExpanded = ref(false)
 const isClosing = ref(false)

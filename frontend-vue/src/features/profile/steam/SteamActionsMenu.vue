@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import SteamIcon from './SteamIcon.vue';
 import Button from 'openvue/button'
 
 const emit = defineEmits<{
