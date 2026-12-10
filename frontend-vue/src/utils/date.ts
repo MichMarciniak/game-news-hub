@@ -1,18 +1,20 @@
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const dateLocale = 'en-GB'
+
+const dateTimeFormatter = new Intl.DateTimeFormat(dateLocale, {
   dateStyle: 'medium',
   timeStyle: 'short',
 })
 
-const dateFormatter = new Intl.DateTimeFormat(undefined, {
+const dateFormatter = new Intl.DateTimeFormat(dateLocale, {
   dateStyle: 'medium',
 })
 
-export const monthDayFormatter = new Intl.DateTimeFormat(undefined, {
+export const monthDayFormatter = new Intl.DateTimeFormat(dateLocale, {
   month: 'short',
   day: '2-digit'
 })
 
-const timeFormatter = new Intl.DateTimeFormat(undefined, {
+const timeFormatter = new Intl.DateTimeFormat(dateLocale, {
   timeStyle: 'short'
 })
 
