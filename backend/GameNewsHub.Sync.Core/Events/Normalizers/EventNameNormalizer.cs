@@ -9,37 +9,23 @@ public static class EventNameNormalizer
     public static string Normalize(string name)
     {
         var cleanName = name;
-        cleanName = Regex.Replace(cleanName,
-            @"\d{1,4}[./-]\d{1,2}([./-]\d{1,4})?",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"\d{1,2}th|1st|2nd|3rd",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
+        ReplaceWithSpace(@"\d{1,4}[./-]\d{1,2}([./-]\d{1,4})?");
+        ReplaceWithSpace(@"\d{1,2}th|1st|2nd|3rd");
+        ReplaceWithSpace(
             @"\b(January|February|March|April|May|June|July|August|September|October|November|December)\b",
-            " ", RegexOptions.IgnoreCase, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"\b(Winter|Spring|Summer|Fall|Autumn|Edition)\b",
-            " ", RegexOptions.IgnoreCase, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"vol\.?\s*\d+",
-            " ", RegexOptions.IgnoreCase, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"[-:_,|+./–—]",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"(^|'|#)\d*[0-9]($)",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"\b\d+\b",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"\s{2,}",
-            " ", RegexOptions.None, RegexTimeout);
-        cleanName = Regex.Replace(cleanName,
-            @"(^\s+)|(\s+$)",
-            "", RegexOptions.None, RegexTimeout);
+            RegexOptions.IgnoreCase);
+        ReplaceWithSpace(@"\b(Winter|Spring|Summer|Fall|Autumn|Edition)\b", RegexOptions.IgnoreCase);
+        ReplaceWithSpace(@"vol\.?\s*\d+", RegexOptions.IgnoreCase);
+        ReplaceWithSpace(@"[-:_,|+./–—]");
+        ReplaceWithSpace(@"(?:^|')\d*[0-9]$|#\d*[0-9]\s*$");
+        ReplaceWithSpace(@"\b\d+\b");
+        ReplaceWithSpace(@"\s{2,}");
 
-        return cleanName;
+        return Regex.Replace(cleanName, @"(^\s+)|(\s+$)", "", RegexOptions.None, RegexTimeout);
+
+        void ReplaceWithSpace(string pattern, RegexOptions options = RegexOptions.None)
+        {
+            cleanName = Regex.Replace(cleanName, pattern, " ", options, RegexTimeout);
+        }
     }
 }
