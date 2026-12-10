@@ -32,8 +32,6 @@
     <ItemGroup>
       <None Update="appsettings.IntegrationTests.json" CopyToOutputDirectory="PreserveNewest" />
       <Folder Include="External\Responses\" />
-      <Folder Include="Sync\Discovery\" />
-      <Folder Include="Sync\Hydration\" />
     </ItemGroup>
 
 </Project>

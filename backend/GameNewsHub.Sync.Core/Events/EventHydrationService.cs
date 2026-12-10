@@ -61,7 +61,9 @@ public class EventHydrationService
         var gamesMap = await LoadGamesAsync(apiEvents);
 
         var events = await _context.Events
+            .Include(e => e.Games)
             .Include(e => e.GenreWeights)
+            .AsSplitQuery()
             .Where(e => igdbIds.Contains(e.IgdbId))
             .ToListAsync();
 
@@ -104,15 +106,9 @@ public class EventHydrationService
         evt.LiveStreamUrl = apiData.LiveStreamUrl ?? string.Empty;
 
         var games = ResolveGames(apiData, gamesMap);
-        if (!games.Any())
-        {
-            SetStatus(evt, EventSyncStatus.NoData);
-            return;
-        }
-
         evt.Games = games;
         ReplaceGenreWeights(evt, games);
-        SetStatus(evt, EventSyncStatus.Ready);
+        SetStatus(evt, games.Count == 0 ? EventSyncStatus.NoData : EventSyncStatus.Ready);
     }
 
     private static List<Game> ResolveGames(IgdbFullEventDto apiData, Dictionary<int, Game> gamesMap)
