@@ -5,6 +5,7 @@ public class SteamGameWrapperDto
     public int Requested { get; set; }
     public int Found { get; set; }
     public List<SteamGameDto> Games { get; set; } = [];
+    public bool IgdbUnavailable { get; init; }
 }
 
 public class SteamGameDto

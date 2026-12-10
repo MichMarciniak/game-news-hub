@@ -27,6 +27,21 @@ public sealed class SteamMockServer : IDisposable
             }));
     }
 
+    public void StubWishlist(params ulong[] appIds)
+    {
+        _server.Given(Request.Create().WithPath("/IWishlistService/GetWishlist/v0001/").UsingGet())
+            .RespondWith(Response.Create().WithBodyAsJson(new
+            {
+                response = new { items = appIds.Select(appId => new { appid = appId }).ToArray() }
+            }));
+    }
+
+    public void StubUnavailable(string path)
+    {
+        _server.Given(Request.Create().WithPath(path).UsingGet())
+            .RespondWith(Response.Create().WithStatusCode(503));
+    }
+
     public void StubValidOpenId()
     {
         _server.Given(Request.Create()

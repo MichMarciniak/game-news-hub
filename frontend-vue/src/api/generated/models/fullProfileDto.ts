@@ -21,8 +21,6 @@ export interface FullProfileDto {
   events?: EventListNameDto[];
   platformGroups?: PlatformGroupDto[];
   wishlist?: GameListItemDto[];
-  /** @nullable */
-  steamId?: string | null;
   isSteamConnected?: boolean;
   isGoogleConnected?: boolean;
   isAdmin?: boolean;

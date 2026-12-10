@@ -33,6 +33,7 @@ public class ImportOwnedGamesTests(IntegrationTestFixture fixture) : BaseIntegra
 
         Assert.Equal(2, result.Requested);
         Assert.Equal(2, result.Found);
+        Assert.False(result.IgdbUnavailable);
         Assert.Collection(result.Games.OrderBy(game => game.SteamAppId),
             game => AssertImportedGame(game, portal, 45),
             game => AssertImportedGame(game, witcher, 90));
@@ -63,6 +64,7 @@ public class ImportOwnedGamesTests(IntegrationTestFixture fixture) : BaseIntegra
 
         Assert.Equal(2, result.Requested);
         Assert.Equal(1, result.Found);
+        Assert.False(result.IgdbUnavailable);
         var lookupRequest = Assert.Single(Fixture.Igdb.Server.FindLogEntries(lookup)).RequestMessage;
         Assert.NotNull(lookupRequest);
         Assert.Contains("\"292030\"", lookupRequest.Body);

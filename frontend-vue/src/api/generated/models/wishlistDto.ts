@@ -10,4 +10,5 @@ export interface WishlistDto {
   importedCount?: number | string;
   /** @pattern ^-?(?:0|[1-9]\d*)$ */
   allCount?: number | string;
+  igdbUnavailable?: boolean;
 }

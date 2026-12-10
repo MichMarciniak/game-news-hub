@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using GameNewsHub.External.Igdb.Auth;
 using GameNewsHub.External.Igdb.Dtos;
 using Microsoft.Extensions.Logging;
@@ -109,6 +110,19 @@ public class IgdbClient : IIgdbClient
 
     private async Task<List<T>> SendRequestAsync<T>(string query, string url)
     {
+        try
+        {
+            return await SendAuthenticatedRequestAsync<T>(query, url);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or IOException
+            or OperationCanceledException { InnerException: TimeoutException })
+        {
+            throw new IgdbUnavailableException(exception);
+        }
+    }
+
+    private async Task<List<T>> SendAuthenticatedRequestAsync<T>(string query, string url)
+    {
         var token = await _authService.GetAccessTokenAsync();
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
@@ -127,7 +141,8 @@ public class IgdbClient : IIgdbClient
             throw new HttpRequestException($"IGDB API Error: {error}");
         }
 
-        return await response.Content.ReadFromJsonAsync<List<T>>() ?? new List<T>();
+        return await response.Content.ReadFromJsonAsync<List<T>>()
+            ?? throw new JsonException("IGDB returned an empty JSON response.");
     }
     
     

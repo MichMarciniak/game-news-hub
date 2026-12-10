@@ -1,10 +1,11 @@
-using System.Globalization;
+using System.Net;
+using System.Text.Json;
 using ErrorOr;
-using GameNewsHub.Contracts;
 using GameNewsHub.Contracts.Games;
 using GameNewsHub.Contracts.User;
 using GameNewsHub.Data;
 using GameNewsHub.Data.Entities;
+using GameNewsHub.External.Igdb.Client;
 using GameNewsHub.External.Igdb.Dtos;
 using GameNewsHub.External.Steam.Client;
 using GameNewsHub.Sync.Core.Games;
@@ -14,6 +15,8 @@ namespace GameNewsHub.Api.Features.Steam;
 
 public class SteamService
 {
+    internal const string UnavailableErrorCode = "Steam.Unavailable";
+
     private readonly AppDbContext _context;
     private readonly SteamApiClient _apiClient;
     private readonly ILogger<SteamService> _logger;
@@ -37,19 +40,18 @@ public class SteamService
         var userResult = await  ValidateUserSteamIdAsync(userId);
         if (userResult.IsError) return userResult.Errors;
 
-        var steamId = userResult.Value;
-        var ownedGamesResponse = await _apiClient.GetOwnedGamesAsync(steamId);
-        var ownedGameList = ownedGamesResponse.Response;
+        var ownedGames = await ReadFromSteamAsync(() => _apiClient.GetOwnedGamesAsync(userResult.Value));
+        if (ownedGames.IsError) return ownedGames.Errors;
 
-        if (!ownedGameList.Games.Any())
+        var gameList = ownedGames.Value.Response?.Games ?? [];
+        if (gameList.Count == 0)
         {
             return new SteamGameWrapperDto();
         }
 
-        var gameList = ownedGameList.Games;
         var steamAppIds = gameList.Select(g => g.AppId).ToList();
 
-        var allGames = await GetOrSyncGamesBySteamIdsAsync(steamAppIds);
+        var (allGames, igdbUnavailable) = await GetOrSyncGamesBySteamIdsAsync(steamAppIds);
 
         var ownedGamesLookup = gameList
             .GroupBy(g => g.AppId)
@@ -79,7 +81,8 @@ public class SteamService
         {
             Requested = steamAppIds.Count,
             Found = games.Count,
-            Games = games
+            Games = games,
+            IgdbUnavailable = igdbUnavailable
         };
 
     }
@@ -89,10 +92,11 @@ public class SteamService
         var userResult = await  ValidateUserSteamIdAsync(userId);
         if (userResult.IsError) return userResult.Errors;
 
-        var steamId = userResult.Value;
-        var wishlist = await _apiClient.GetWishlistAsync(steamId);
+        var wishlist = await ReadFromSteamAsync(() => _apiClient.GetWishlistAsync(userResult.Value));
+        if (wishlist.IsError) return wishlist.Errors;
 
-        if (wishlist == null || !wishlist.Response.Items.Any())
+        var gameList = wishlist.Value.Response?.Items ?? [];
+        if (gameList.Count == 0)
         {
             return new WishlistDto
             {
@@ -101,11 +105,9 @@ public class SteamService
             };
         }
 
-        var gameList = wishlist.Response.Items;
-
         var steamAppIds = gameList.Select(g => g.AppId).Distinct().ToList();
 
-        var allGames = await GetOrSyncGamesBySteamIdsAsync(steamAppIds);
+        var (allGames, igdbUnavailable) = await GetOrSyncGamesBySteamIdsAsync(steamAppIds);
         
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.Id == userId);
@@ -132,7 +134,8 @@ public class SteamService
         return new WishlistDto
         {
             ImportedCount = newGames.Count,
-            AllCount = steamAppIds.Count
+            AllCount = steamAppIds.Count,
+            IgdbUnavailable = igdbUnavailable
         };
     }
     
@@ -155,11 +158,28 @@ public class SteamService
 
         return steamId.ToString();
     }
-    private async Task<List<Game>> GetOrSyncGamesBySteamIdsAsync(List<ulong> steamAppIds)
+    private async Task<ErrorOr<T>> ReadFromSteamAsync<T>(Func<Task<T>> read)
     {
-        if (!steamAppIds.Any())
-            return new List<Game>();
-        
+        try
+        {
+            return await read();
+        }
+        catch (Exception exception) when (exception is JsonException or IOException
+            or OperationCanceledException { InnerException: TimeoutException }
+            or HttpRequestException
+            {
+                StatusCode: null or HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests
+                    or >= HttpStatusCode.InternalServerError
+            })
+        {
+            _logger.LogWarning(exception, "Steam import request failed");
+            return Error.Custom(StatusCodes.Status503ServiceUnavailable, UnavailableErrorCode,
+                "Steam api unavailable. Try again later.");
+        }
+    }
+
+    private async Task<(List<Game> Games, bool IgdbUnavailable)> GetOrSyncGamesBySteamIdsAsync(List<ulong> steamAppIds)
+    {
         var dbGames = await _context.Games
             .Where(g => g.SteamAppId.HasValue && steamAppIds.Contains(g.SteamAppId.Value))
             .ToListAsync();
@@ -173,17 +193,23 @@ public class SteamService
             .Select(id => id.ToString())
             .ToList();
 
-        List<Game> missingGames = new();
-        if (missingSteamIds.Any())
+        if (missingSteamIds.Count == 0)
+            return (dbGames.DistinctBy(game => game.SteamAppId).ToList(), false);
+
+        try
         {
             var imported = await _gameSyncService.ImportByExternalIdsAsync(missingSteamIds, ExternalGameSource.Steam);
-            missingGames = imported.ToList();
+            var games = dbGames.Concat(imported)
+                .Where(game => game.SteamAppId.HasValue)
+                .DistinctBy(game => game.SteamAppId)
+                .ToList();
+            return (games, false);
         }
-
-        return dbGames.Concat(missingGames)
-            .Where(g => g.SteamAppId.HasValue)
-            .DistinctBy(g => g.SteamAppId!.Value)
-            .ToList();
+        catch (IgdbUnavailableException exception)
+        {
+            _logger.LogWarning(exception, "IGDB unavailable during Steam import. Returning catalog games");
+            return (dbGames.DistinctBy(game => game.SteamAppId).ToList(), true);
+        }
     }
 
 
