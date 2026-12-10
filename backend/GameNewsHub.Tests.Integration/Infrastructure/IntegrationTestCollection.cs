@@ -1,4 +1,4 @@
-﻿namespace GameNewsHub.Tests.Integration.Fixtures;
+﻿namespace GameNewsHub.Tests.Integration.Infrastructure;
 
 [CollectionDefinition("integration")]
 public class IntegrationTestCollection : ICollectionFixture<IntegrationTestFixture>
