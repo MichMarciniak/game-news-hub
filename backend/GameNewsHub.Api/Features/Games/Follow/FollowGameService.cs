@@ -20,7 +20,6 @@ public class FollowGameService : IFollowService<Game>
     public async Task<ErrorOr<Success>> Follow(int userId, int entityId)
     {
         var user = await _context.Users
-            .Include(u => u.FollowedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null) return Error.NotFound("User.NotFound", $"User with id {userId} does not exist");
@@ -28,7 +27,12 @@ public class FollowGameService : IFollowService<Game>
         var game = await _context.Games.FindAsync(entityId);
         if (game == null) return Error.NotFound("Game.NotFound", $"Game with id {entityId} does not exist");
 
-        if (!user.FollowedGames.Contains(game))
+        var isFollowing = await _context.Entry(user)
+            .Collection(u => u.FollowedGames)
+            .Query()
+            .AnyAsync(item => item.Id == entityId);
+
+        if (!isFollowing)
         {
             user.FollowedGames.Add(game);
             await _context.SaveChangesAsync();
@@ -40,13 +44,18 @@ public class FollowGameService : IFollowService<Game>
     public async Task<ErrorOr<Success>> Unfollow(int userId, int entityId)
     {
         var user = await _context.Users
-            .Include(u => u.FollowedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null) return Error.NotFound("User.NotFound", $"User with id {userId} does not exist");
 
         var game = await _context.Games.FindAsync(entityId);
         if (game == null) return Error.NotFound("Game.NotFound", $"Game with id {entityId} does not exist");
+
+        await _context.Entry(user)
+            .Collection(u => u.FollowedGames)
+            .Query()
+            .Where(item => item.Id == entityId)
+            .LoadAsync();
 
         if (user.FollowedGames.Contains(game))
         {
@@ -65,7 +74,6 @@ public class FollowGameService : IFollowService<Game>
         }
         
         var user = await _context.Users
-            .Include(u => u.FollowedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
         
         if (user == null) return Error.NotFound("User.NotFound", $"User with id {userId} does not exist");
@@ -82,7 +90,12 @@ public class FollowGameService : IFollowService<Game>
             return Result.Success;
         }
 
-        var currentFollowedIds = user.FollowedGames.Select(g => g.Id).ToHashSet();
+        var currentFollowedIds = await _context.Entry(user)
+            .Collection(u => u.FollowedGames)
+            .Query()
+            .Where(g => distinctGameIds.Contains(g.Id))
+            .Select(g => g.Id)
+            .ToHashSetAsync();
         var gamesToFollow = existingGames
             .Where(g => !currentFollowedIds.Contains(g.Id))
             .ToList();

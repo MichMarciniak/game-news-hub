@@ -38,15 +38,22 @@ public class UserWishlistService
         }
 
         var user = await _context.Users
-            .Include(u => u.WishlistedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
         {
             return Error.NotFound("User.NotFound", "User not found");
         }
         
-        user.WishlistedGames.Add(game);
-        await _context.SaveChangesAsync();
+        var wishlistContainsGame = await _context.Entry(user)
+            .Collection(u => u.WishlistedGames)
+            .Query()
+            .AnyAsync(g => g.Id == gameId);
+
+        if (!wishlistContainsGame)
+        {
+            user.WishlistedGames.Add(game);
+            await _context.SaveChangesAsync();
+        }
         return Result.Success;
     }
 
@@ -59,23 +66,23 @@ public class UserWishlistService
         }
 
         var user = await _context.Users
-            .Include(u => u.WishlistedGames)
             .FirstOrDefaultAsync(u => u.Id == userId);
         if (user == null)
         {
             return Error.NotFound("User.NotFound", "User not found");
         }
 
-        // await _context.Entry(user).Collection(u => u.WishlistedGames).LoadAsync();
+        await _context.Entry(user)
+            .Collection(u => u.WishlistedGames)
+            .Query()
+            .Where(g => g.Id == gameId)
+            .LoadAsync();
 
-        // var gameInWishlist = user.WishlistedGames.FirstOrDefault(g => g.Id == gameId);
-        // if (gameInWishlist == null)
-        // {
-        //     return Error.NotFound("Game.NotInWishlist", "Game not in wishlist");
-        // }
+        if (user.WishlistedGames.Remove(game))
+        {
+            await _context.SaveChangesAsync();
+        }
 
-        user.WishlistedGames.Remove(game);
-        await _context.SaveChangesAsync();
         return Result.Success;
     }
 }

@@ -9,7 +9,12 @@ public static partial class SeriesMapper
 {
     public static partial SeriesDto ToDto(EventSeries source);
 
-    [MapperIgnoreTarget(nameof(AdminSeriesDto.DisplayName))]
-    [MapperIgnoreTarget(nameof(AdminSeriesDto.Events))]
+    [MapProperty(nameof(EventSeries.Events), nameof(AdminSeriesDto.DisplayName), Use = nameof(GetDisplayName))]
     public static partial AdminSeriesDto ToAdminDto(EventSeries source);
+    public static partial IQueryable<AdminSeriesDto> ProjectToAdminDto(this IQueryable<EventSeries> query);
+
+    private static string GetDisplayName(ICollection<Event> events) =>
+        events.OrderByDescending(e => e.StartTime)
+            .Select(e => e.NormalizedName)
+            .FirstOrDefault() ?? string.Empty;
 }

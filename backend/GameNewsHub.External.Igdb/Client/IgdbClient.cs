@@ -102,9 +102,6 @@ public class IgdbClient : IIgdbClient
         {
             var chunkResult = await fetchAction(chunk);
             results.AddRange(chunkResult);
-
-            // wait 300ms, żeby nie przekroczyć 4req/s
-            await Task.Delay(300);
         }
 
         return results;
@@ -113,7 +110,7 @@ public class IgdbClient : IIgdbClient
     private async Task<List<T>> SendRequestAsync<T>(string query, string url)
     {
         var token = await _authService.GetAccessTokenAsync();
-        var request = new HttpRequestMessage(HttpMethod.Post, url)
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = new StringContent(query)
         };
@@ -121,7 +118,7 @@ public class IgdbClient : IIgdbClient
         
         
         _logger.LogInformation($"Sending IGDB request to {url}");
-        var response = await _httpClient.SendAsync(request);
+        using var response = await _httpClient.SendAsync(request);
 
         if (!response.IsSuccessStatusCode)
         {
