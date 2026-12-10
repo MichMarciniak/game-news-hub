@@ -9,7 +9,7 @@ export const isDark = useDark({
   valueLight: ''
 })
 
-export const toggleDarkMode = (event?: MouseEvent) => {
+export const toggleDarkMode = () => {
   if (!document.startViewTransition) {
     isDark.value = !isDark.value
     return;

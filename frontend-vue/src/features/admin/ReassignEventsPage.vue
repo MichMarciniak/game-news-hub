@@ -55,7 +55,7 @@ const {
 
           <Accordion multiple values="[]">
             <AccordionPanel v-for="s in series" :value="s?.id" :key="s?.id">
-              <AccordionHeader :class="[selectedSeriesId == s?.id ? 'bg-primary text-primary-contrast font-medium' : 'hover:bg-highlight']"">
+              <AccordionHeader :class="[selectedSeriesId == s?.id ? 'bg-primary text-primary-contrast font-medium' : 'hover:bg-highlight']">
                 {{ s?.displayName }} ({{ s?.events?.length }})
               </AccordionHeader>
               <AccordionContent class="p-2">

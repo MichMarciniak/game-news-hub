@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { OiGithub } from '@openvue/openicons-vue';
 
+defineOptions({ name: 'AppFooter' })
+
 </script>
 
 

@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useGetRecommendationEvents } from '@/api/generated';
 import { addDays } from '@/utils/date';
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import EventFullDateItem from './EventFullDateItem.vue';
-import type { RecommendationResponse } from '@/api/generated/models';
 import type { EventListItemDto } from '@/api/generated/models';
 import Select from 'openvue/select';
 

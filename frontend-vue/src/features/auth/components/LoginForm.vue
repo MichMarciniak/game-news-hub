@@ -6,7 +6,7 @@ import Message from 'openvue/message'
 import Button from 'openvue/button'
 import { loginResolver } from '@/features/auth/schemas'
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   initialValues?: Record<string, unknown>
   loading?: boolean
 }>(), {

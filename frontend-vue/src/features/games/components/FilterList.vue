@@ -6,7 +6,7 @@ export interface FilterOption {
   name: string
 }
 
-const props = defineProps<{
+defineProps<{
   genres: Array<number | string>,
   platforms: Array<number | string>
 }>()

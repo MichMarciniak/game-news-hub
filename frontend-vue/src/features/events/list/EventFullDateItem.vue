@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { EventListItemDto, RecommendationDto } from '@/api/generated/models';
-import { formatEventDate, formatTime } from '@/utils/date';
+import { formatEventDate } from '@/utils/date';
 import { useRouter } from 'vue-router';
 import { OiInfo } from '@openvue/openicons-vue';
 import { Badge, Button } from 'openvue';

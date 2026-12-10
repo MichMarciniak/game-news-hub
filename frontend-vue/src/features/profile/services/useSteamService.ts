@@ -42,19 +42,16 @@ export function useSteamService() {
   const sortedGames = computed(() => {
     const games = [...importedGames.value]
     return games.sort((a, b) => {
-      let aVal: any, bVal: any
-      if (sortBy.value === 'playtime') {
-        aVal = Number(a.playtimeForeverMinutes) || 0
-        bVal = Number(b.playtimeForeverMinutes) || 0
-      } else if (sortBy.value === 'name') {
-        aVal = (a.title ?? '').toLowerCase()
-        bVal = (b.title ?? '').toLowerCase()
-      } else {
-        aVal = new Date(a.lastPlayed ?? '').getTime()
-        bVal = new Date(b.lastPlayed ?? '').getTime()
+      const direction = sortDesc.value ? -1 : 1
+      if (sortBy.value === 'name') {
+        return direction * (a.title ?? '').localeCompare(b.title ?? '', undefined, { sensitivity: 'base' })
       }
-      if (sortDesc.value) return bVal - aVal > 0 ? 1 : bVal - aVal < 0 ? -1 : 0
-      return aVal - bVal > 0 ? 1 : aVal - bVal < 0 ? -1 : 0
+
+      if (sortBy.value === 'playtime') {
+        return direction * ((Number(a.playtimeForeverMinutes) || 0) - (Number(b.playtimeForeverMinutes) || 0))
+      }
+
+      return direction * (new Date(a.lastPlayed ?? '').getTime() - new Date(b.lastPlayed ?? '').getTime())
     })
   })
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useEventSearchService } from '@/features/events/services/useEventSearchService';
 import DebouncedInput from '@/features/shared/DebouncedInput.vue';
-import { OiArrowDown, OiArrowUp } from '@openvue/openicons-vue';
 import EventItem from '@/features/events/components/EventItem.vue';
 import SkeletonEventItem from '@/features/shared/skeletons/SkeletonEventItem.vue';
 import SortButton from '@/features/shared/SortButton.vue';
@@ -14,8 +13,7 @@ const {
   searchQuery,
   sortOptions,
   eventsData,
-  isPending,
-  onPageChange
+  isPending
 } = useEventSearchService()
 </script>
 

@@ -2,10 +2,9 @@
 import { ref } from 'vue'
 import { useGameSearchService } from '@/features/games/services/useGameSearchService'
 import DebouncedInput from '@/features/shared/DebouncedInput.vue'
-import { OiArrowDown, OiArrowUp, OiFilter } from '@openvue/openicons-vue'
+import { OiFilter } from '@openvue/openicons-vue'
 import GameCard from '@/features/games/components/GameCard.vue'
 import SkeletonGameCard from '@/features/shared/skeletons/SkeletonGameCard.vue'
-import { keepPreviousData } from '@tanstack/vue-query'
 import FilterList from '@/features/games/components/FilterList.vue'
 import GameGrid from '@/features/games/components/GameGrid.vue'
 import SortButton from '@/features/shared/SortButton.vue'
@@ -16,8 +15,7 @@ const {
   searchQuery,
   sortOptions,
   gamesData,
-  isPending,
-  onPageChange
+  isPending
 } = useGameSearchService()
 
 const isMobileOpen = ref<boolean>(false)

@@ -6,7 +6,6 @@ import PlatformGroupCard from '@/features/platforms/PlatformGroupCard.vue'
 import { useRoute, useRouter } from 'vue-router'
 import GameGrid from '@/features/games/components/GameGrid.vue'
 import GameCard from '@/features/games/components/GameCard.vue'
-import FollowHeart from '@/features/shared/FollowHeart.vue'
 import { useWishlist } from '@/composables/useWishlist'
 import Button from 'openvue/button'
 import { OiHeart, OiHeartFill, OiStar, OiStarFill } from '@openvue/openicons-vue'
@@ -19,7 +18,7 @@ const router = useRouter()
 const gameId = String(route.params.id)
 
 const { game, isPending, isFollowed, toggleFollowGame, formatGameType, formatReleaseDate } = useGameService(gameId)
-const { wishlistIds, toggleWishlist, isWishlisted } = useWishlist()
+const { toggleWishlist, isWishlisted } = useWishlist()
 
 const isWishlistedGame = computed(() => !!game.value?.id && isWishlisted(game.value.id))
 

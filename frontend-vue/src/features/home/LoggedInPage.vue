@@ -3,12 +3,9 @@ import { useFollowedGenres } from '@/composables/genreFollows';
 import { useFollowedPlatforms } from '@/composables/platformFollows';
 import { useAuthStore } from '@/stores/auth';
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import RecommendedList from '../events/list/RecommendedList.vue';
 import EventWeekList from '../events/list/EventWeekList.vue';
 import FinishSetupPanel from './components/FinishSetupPanel.vue';
-
-const router = useRouter()
 
 const authStore = useAuthStore()
 const {followedPlatformIds} = useFollowedPlatforms()

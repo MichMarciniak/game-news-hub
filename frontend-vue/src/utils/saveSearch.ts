@@ -1,9 +1,11 @@
 // composables/useSearchQuerySync.ts
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type LocationQueryRaw } from 'vue-router'
 import { watch, type Ref } from 'vue'
 
 
-export function useSearchQuerySync<T extends Record<string, any>>(
+type SearchQueryValue = LocationQueryRaw[string] | boolean
+
+export function useSearchQuerySync<T extends Record<string, SearchQueryValue>>(
   searchQuery: Ref<T>,
   options?: { arrayKeys?: (keyof T)[]; numberKeys?: (keyof T)[] }
 ) {
@@ -15,7 +17,7 @@ export function useSearchQuerySync<T extends Record<string, any>>(
   // 1. Wczytaj stan z URL przy starcie (np. po powrocie "wstecz" albo wejściu z linku)
   function loadFromUrl() {
     const query = route.query
-    const restored: Record<string, any> = { ...searchQuery.value }
+    const restored: Record<string, unknown> = { ...searchQuery.value }
 
     for (const key in searchQuery.value) {
       if (!(key in query)) continue
@@ -41,14 +43,15 @@ export function useSearchQuerySync<T extends Record<string, any>>(
 
   // 2. Zapisz stan do URL przy każdej zmianie searchQuery
   function syncToUrl() {
-    const query: Record<string, any> = {}
+    const query: LocationQueryRaw = {}
+    const parameters: Record<string, SearchQueryValue> = searchQuery.value
 
-    for (const key in searchQuery.value) {
-      const value = searchQuery.value[key]
+    for (const key in parameters) {
+      const value = parameters[key]
       // pomiń puste/domyślne wartości, żeby URL nie był zaśmiecony
       if (value === undefined || value === null || value === '') continue
       if (Array.isArray(value) && value.length === 0) continue
-      query[key] = value
+      query[key] = typeof value === 'boolean' ? String(value) : value
     }
 
     router.replace({ query })

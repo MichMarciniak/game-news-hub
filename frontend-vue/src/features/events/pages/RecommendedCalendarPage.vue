@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useCalendarService } from '@/features/events/services/useCalendarService';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import MonthCalendar from '@/features/events/calendar/MonthCalendar.vue';
 import EventDayList from '@/features/events/calendar/EventDayList.vue';
 import SkeletonCalendar from '@/features/shared/skeletons/SkeletonCalendar.vue';

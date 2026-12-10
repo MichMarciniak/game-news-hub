@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import type { EventListItemDto } from '@/api/generated/models';
-import { addDays, monthDayFormatter } from '@/utils/date';
-import { OiBan, OiTimes } from '@openvue/openicons-vue';
+import { addDays } from '@/utils/date';
 import { computed, ref } from 'vue';
 import { useGetEvents } from '@/api/generated/index.ts';
 import EventFullDateItem from './EventFullDateItem.vue';
