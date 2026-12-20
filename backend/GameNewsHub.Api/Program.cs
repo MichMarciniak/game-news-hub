@@ -60,12 +60,16 @@ services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("localPc")
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
 
 services.Configure<CookieAuthenticationOptions>(IdentityConstants.ExternalScheme, options =>
 {
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("localPc")
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
 
 services.AddHttpContextAccessor();
