@@ -1,5 +1,6 @@
 using GameNewsHub.Api.Options;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.RateLimiting;
@@ -26,34 +27,37 @@ public static class RateLimiterConfiguration
         });
     }
 
-    public static IServiceCollection AddRateLimiting(this IServiceCollection services, ApiRateLimitOptions apiRateLimitOptions)
+    private static RateLimitPartition<string> FixedWindow(HttpContext ctx, RateLimitPolicyOptions policy, int queueLimit, QueueProcessingOrder? queueProcessingOrder = null)
+        => FixedWindow(ctx, policy.PermitLimit, TimeSpan.FromMinutes(policy.WindowMinutes), queueLimit, queueProcessingOrder);
+
+    public static IServiceCollection AddRateLimiting(this IServiceCollection services, ApiRateLimitOptions apiRateLimitOptions, RateLimitingOptions rateLimitingOptions)
     {
         services.AddRateLimiter(options =>
         {
-            // Global default - per user, 60 req/min
+            // Global default - per user or IP, configured in RateLimiting:Default
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-                FixedWindow(ctx, 60, TimeSpan.FromMinutes(1), 0, QueueProcessingOrder.OldestFirst));
+                FixedWindow(ctx, rateLimitingOptions.Default, 0, QueueProcessingOrder.OldestFirst));
 
-            // Auth strict - 5 req/min for login, register, forgot/reset password, email confirmation
-            options.AddPolicy("AuthStrict", ctx => FixedWindow(ctx, 5, TimeSpan.FromMinutes(1), 0));
+            // Auth strict - login, register, forgot/reset password, email confirmation
+            options.AddPolicy("AuthStrict", ctx => FixedWindow(ctx, rateLimitingOptions.AuthStrict, 0));
 
-            // Auth moderate - 10 req/min for change password, logout
-            options.AddPolicy("AuthModerate", ctx => FixedWindow(ctx, 10, TimeSpan.FromMinutes(1), 0));
+            // Auth moderate - change password, logout
+            options.AddPolicy("AuthModerate", ctx => FixedWindow(ctx, rateLimitingOptions.AuthModerate, 0));
 
-            // Steam auth - 10 req/min for Steam OpenID flow
-            options.AddPolicy("SteamAuth", ctx => FixedWindow(ctx, 10, TimeSpan.FromMinutes(1), 0));
+            // Steam auth - Steam OpenID flow
+            options.AddPolicy("SteamAuth", ctx => FixedWindow(ctx, rateLimitingOptions.SteamAuth, 0));
 
             // Steam API - configurable limit per configured window
             options.AddPolicy("SteamApi", ctx => FixedWindow(ctx, apiRateLimitOptions.Steam.PermitLimit, TimeSpan.FromDays(apiRateLimitOptions.Steam.WindowDays), 0));
 
-            // Write moderate - 30 req/min for follow/unfollow, wishlist, steam import
-            options.AddPolicy("WriteModerate", ctx => FixedWindow(ctx, 30, TimeSpan.FromMinutes(1), 5));
+            // Write moderate - follow/unfollow, wishlist, steam import
+            options.AddPolicy("WriteModerate", ctx => FixedWindow(ctx, rateLimitingOptions.WriteModerate, 5));
 
-            // Read lenient - 100 req/min for events, games, recommendations, genres, platforms
-            options.AddPolicy("ReadLenient", ctx => FixedWindow(ctx, 100, TimeSpan.FromMinutes(1), 20));
+            // Read lenient - events, games, recommendations, genres, platforms
+            options.AddPolicy("ReadLenient", ctx => FixedWindow(ctx, rateLimitingOptions.ReadLenient, 20));
 
-            // Search lenient - 120 req/min for game search
-            options.AddPolicy("SearchLenient", ctx => FixedWindow(ctx, 120, TimeSpan.FromMinutes(1), 20));
+            // Search lenient - game search
+            options.AddPolicy("SearchLenient", ctx => FixedWindow(ctx, rateLimitingOptions.SearchLenient, 20));
 
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
@@ -88,7 +92,7 @@ public static class RateLimiterConfiguration
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
         {
-            return retryAfter.ToString();
+            return Math.Max(0, Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
         }
         return "unknown";
     }

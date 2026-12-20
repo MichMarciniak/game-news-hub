@@ -45,6 +45,7 @@ var frontendOptions = services.AddValidatedOptions<FrontendOptions>(config);
 var seqOptions = services.AddValidatedOptions<SeqOptions>(config);
 var igdbOptions = services.AddValidatedOptions<IgdbOptions>(config);
 var apiRateLimitOptions = services.AddValidatedOptions<ApiRateLimitOptions>(config);
+var rateLimitingOptions = services.AddValidatedOptions<RateLimitingOptions>(config);
 
 var devAuth = config.GetValue<bool>("DevAuth");
 
@@ -60,12 +61,16 @@ services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("localPc")
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
 
 services.Configure<CookieAuthenticationOptions>(IdentityConstants.ExternalScheme, options =>
 {
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("localPc")
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
 
 services.AddHttpContextAccessor();
@@ -143,7 +148,7 @@ services.AddCors(options =>
 });
 
 // RATE LIMITING
-services.AddRateLimiting(apiRateLimitOptions);
+services.AddRateLimiting(apiRateLimitOptions, rateLimitingOptions);
 
 services.Configure<RouteOptions>(opt =>
 {
@@ -152,7 +157,7 @@ services.Configure<RouteOptions>(opt =>
 
 services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
@@ -181,6 +186,7 @@ var app = builder.Build();
 
 // logs + exceptions
 app.UseAppExceptionHandler();
+app.UseForwardedHeaders();
 app.UseAppRequestLogging();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("localPc"))
@@ -207,11 +213,9 @@ app.Lifetime.ApplicationStarted.Register(() =>
 // app.UseHttpsRedirection();
 app.UseCors(FrontendCorsPolicy);
 
-app.UseForwardedHeaders();
+app.UseAuthentication();
 
 app.UseRateLimiter();
-
-app.UseAuthentication();
 
 app.UseAuthorization();
 
