@@ -45,6 +45,7 @@ var frontendOptions = services.AddValidatedOptions<FrontendOptions>(config);
 var seqOptions = services.AddValidatedOptions<SeqOptions>(config);
 var igdbOptions = services.AddValidatedOptions<IgdbOptions>(config);
 var apiRateLimitOptions = services.AddValidatedOptions<ApiRateLimitOptions>(config);
+var rateLimitingOptions = services.AddValidatedOptions<RateLimitingOptions>(config);
 
 var devAuth = config.GetValue<bool>("DevAuth");
 
@@ -147,7 +148,7 @@ services.AddCors(options =>
 });
 
 // RATE LIMITING
-services.AddRateLimiting(apiRateLimitOptions);
+services.AddRateLimiting(apiRateLimitOptions, rateLimitingOptions);
 
 services.Configure<RouteOptions>(opt =>
 {

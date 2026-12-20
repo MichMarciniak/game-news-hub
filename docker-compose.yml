@@ -58,10 +58,10 @@ services:
       - GoogleAuth__ClientId=${GOOGLE_CLIENT_ID}
       - GoogleAuth__ClientSecret=${GOOGLE_CLIENT_SECRET}
       - Steam__Key=${STEAM_KEY}
-      - Steam__Realm=https://localhost:8443
-      - Steam__ReturnTo=https://localhost:8443/api/steam/auth/callback
-      - Frontend__Url=https://localhost:8443
-      - Frontend__ApiUrl=https://localhost:8443
+      - Steam__Realm=https://localhost:3000
+      - Steam__ReturnTo=https://localhost:3000/api/steam/auth/callback
+      - Frontend__Url=https://localhost:3000
+      - Frontend__ApiUrl=https://localhost:3000
       - Jwt__Issuer=game-news-hub
       - Jwt__Audience=game-news-hub
     ports:
@@ -82,8 +82,7 @@ services:
       context: ./frontend-vue
       dockerfile: Dockerfile
     ports:
-      - "3000:8080"
-      - "8443:8443"
+      - "3000:8443"
     volumes:
       - frontend_certs:/etc/nginx/ssl
     depends_on:
