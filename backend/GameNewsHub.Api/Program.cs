@@ -157,7 +157,7 @@ services.Configure<RouteOptions>(opt =>
 
 services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
@@ -186,6 +186,7 @@ var app = builder.Build();
 
 // logs + exceptions
 app.UseAppExceptionHandler();
+app.UseForwardedHeaders();
 app.UseAppRequestLogging();
 
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("localPc"))
@@ -212,11 +213,9 @@ app.Lifetime.ApplicationStarted.Register(() =>
 // app.UseHttpsRedirection();
 app.UseCors(FrontendCorsPolicy);
 
-app.UseForwardedHeaders();
+app.UseAuthentication();
 
 app.UseRateLimiter();
-
-app.UseAuthentication();
 
 app.UseAuthorization();
 

@@ -1,5 +1,6 @@
 using GameNewsHub.Api.Options;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.RateLimiting;
@@ -91,7 +92,7 @@ public static class RateLimiterConfiguration
     {
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
         {
-            return retryAfter.ToString();
+            return Math.Max(0, Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
         }
         return "unknown";
     }
