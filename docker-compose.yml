@@ -64,8 +64,6 @@ services:
       - Frontend__ApiUrl=https://localhost:3000
       - Jwt__Issuer=game-news-hub
       - Jwt__Audience=game-news-hub
-    ports:
-      - "8080:8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
