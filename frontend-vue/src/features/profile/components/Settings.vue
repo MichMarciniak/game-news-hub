@@ -9,7 +9,8 @@ const { user, updateSetting, settingsConf } = useProfileService()
 
 <template>
   <div class="flex flex-col gap-1 my-4">
-    <div 
+    <!-- Disabled until the backend recommendation service uses this setting.
+    <div
       v-for="setting in settingsConf" 
       :key="setting.key"
       class="flex gap-1 items-center" 
@@ -21,5 +22,6 @@ const { user, updateSetting, settingsConf } = useProfileService()
       />
       <label :for="setting.key">{{ setting.label }}</label>
     </div>
+    -->
   </div>
 </template>

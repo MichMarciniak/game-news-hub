@@ -1,5 +1,12 @@
 const dateLocale = 'en-GB'
 
+// Fixed reference date used for the demo/screenshots.
+const frontendReferenceDate = new Date(2026, 11, 12)
+
+export function getFrontendReferenceDate(): Date {
+  return new Date(frontendReferenceDate)
+}
+
 const dateTimeFormatter = new Intl.DateTimeFormat(dateLocale, {
   dateStyle: 'medium',
   timeStyle: 'short',
@@ -45,7 +52,7 @@ export function isSameDay(a: Date | string, b: Date | string): boolean {
 }
 
 export function isTodayInRange(start: Date, end: Date): boolean {
-  const now = new Date()
+  const now = getFrontendReferenceDate()
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   return todayStart >= start && todayStart < end
 }

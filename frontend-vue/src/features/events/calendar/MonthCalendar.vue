@@ -8,7 +8,7 @@ import type { CalendarOptions, DatesSetArg, EventClickArg, DayCellContentArg } f
 import type { DateClickArg } from '@fullcalendar/interaction'
 import type { EventListItemDto, RecommendationDto } from '@/api/generated/models'
 import CalendarHeader from './CalendarHeader.vue'
-import { isTodayInRange } from '@/utils/date.ts'
+import { getFrontendReferenceDate, isTodayInRange } from '@/utils/date.ts'
 import EventPopover from './EventPopover.vue'
 import RecommendationPopover from './RecommendationPopover.vue'
 import RecommendationDetailsDialog from './RecommendationDetailsDialog.vue'
@@ -74,6 +74,7 @@ function handleDateClick(arg: DateClickArg) {
 const calendarOptions = ref<CalendarOptions>({
   plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
   initialView: 'dayGridMonth',
+  initialDate: getFrontendReferenceDate(),
   height: 'auto',
   stickyHeaderDates: false,
   events: events.value,

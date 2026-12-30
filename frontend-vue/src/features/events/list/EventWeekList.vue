@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { addDays } from '@/utils/date';
+import { addDays, getFrontendReferenceDate } from '@/utils/date';
 import { computed, ref } from 'vue';
 import { useGetEvents } from '@/api/generated/index.ts';
 import EventFullDateItem from './EventFullDateItem.vue';
 
 const query = ref({
-  from: new Date().toISOString(),
-  to: addDays(new Date(), 15).toISOString()
+  from: getFrontendReferenceDate().toISOString(),
+  to: addDays(getFrontendReferenceDate(), 15).toISOString()
 });
 
 const { data: responseData, isPending } = useGetEvents(query);

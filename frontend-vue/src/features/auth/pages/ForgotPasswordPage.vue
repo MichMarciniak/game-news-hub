@@ -16,7 +16,7 @@ const { forgotPassword, isForgotPending } = useForgotPasswordService()
     <template #title>Reset password</template>
 
     <template #body>
-      <form @submit.prevent="forgotPassword(email)" class="flex flex-col gap-4">
+      <form @submit.prevent="forgotPassword({ email })" class="flex flex-col gap-4">
         <FloatLabel variant="on">
           <InputText
             name="email"

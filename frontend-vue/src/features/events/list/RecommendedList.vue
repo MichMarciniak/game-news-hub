@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useGetRecommendationEvents } from '@/api/generated';
 import { addDays } from '@/utils/date';
+import { getFrontendReferenceDate } from '@/utils/date';
 import { ref, computed } from 'vue';
 import EventFullDateItem from './EventFullDateItem.vue';
 import type { EventListItemDto } from '@/api/generated/models';
@@ -9,8 +10,8 @@ import Select from 'openvue/select';
 const limit = ref(5)
 
 const query = computed(() => ({
-  from: new Date().toISOString(),
-  to: addDays(new Date(), 7).toISOString(),
+  from: getFrontendReferenceDate().toISOString(),
+  to: addDays(getFrontendReferenceDate(), 7).toISOString(),
   limit: limit.value
 }))
 
