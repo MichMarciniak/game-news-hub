@@ -11,11 +11,13 @@ const presetEntries = Object.entries(presets) as [keyof typeof presets, typeof p
   <button
     v-for="[name, def] in presetEntries"
     :key="name"
+    type="button"
     class="color-dot cursor-pointer"
     :class="{ active: activePreset === name }"
     :style="{ backgroundColor: def.color }"
     :title="name"
     :aria-label="`Theme ${name}`"
+    :aria-pressed="activePreset === name"
     @click="applyPreset(name)"
   >
 

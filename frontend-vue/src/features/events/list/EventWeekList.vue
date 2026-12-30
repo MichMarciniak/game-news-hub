@@ -44,7 +44,7 @@ const events = computed(() => {
         
         <!-- 3. Brak wydarzeń -->
         <div v-if="isPending || events?.length == 0">
-          <span class="text-muted-color">No recommended events.</span>
+          <span class="text-muted-color">No events.</span>
         </div>
       </div>
     </div>
