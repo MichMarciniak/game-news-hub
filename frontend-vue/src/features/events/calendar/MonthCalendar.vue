@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import FullCalendar from '@fullcalendar/vue3'
 import dayGridPlugin from '@fullcalendar/daygrid'
+import timeGridPlugin from '@fullcalendar/timegrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { CalendarOptions, DatesSetArg, EventClickArg, DayCellContentArg } from '@fullcalendar/core'
 import type { DateClickArg } from '@fullcalendar/interaction'
@@ -54,6 +55,7 @@ function handleEventClick(clickInfo: EventClickArg) {
 function handleDatesSet(arg: DatesSetArg) {
   title.value = arg.view.title
   currentView.value = arg.view.type
+  calendarOptions.value.height = arg.view.type === 'timeGridWeek' ? 720 : 'auto'
   today.value = isTodayInRange(arg.view.currentStart, arg.view.currentEnd)
   emit('rangeChange', arg.view.activeStart, arg.view.activeEnd)
 }
@@ -63,14 +65,14 @@ function handleDateClick(arg: DateClickArg) {
   popoverRef.value?.hide()
   
   // Manually highlight the selected date cell
-  document.querySelectorAll('.fc-daygrid-day').forEach(el => {
+  document.querySelectorAll('.fc-daygrid-day, .fc-timegrid-col').forEach(el => {
     el.classList.remove('calendar-day-selected')
   })
   arg.dayEl.classList.add('calendar-day-selected')
 }
 
 const calendarOptions = ref<CalendarOptions>({
-  plugins: [dayGridPlugin, interactionPlugin],
+  plugins: [dayGridPlugin, timeGridPlugin, interactionPlugin],
   initialView: 'dayGridMonth',
   height: 'auto',
   stickyHeaderDates: false,
@@ -80,9 +82,19 @@ const calendarOptions = ref<CalendarOptions>({
   dateClick: handleDateClick,
   dayCellClassNames: handleDayCellClassNames,
   headerToolbar: false,
+  nowIndicator: true,
+  slotDuration: '00:30:00',
+  slotLabelInterval: '01:00:00',
+  slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+  eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
   views: {
     dayGridMonth: {
       displayEventTime: false
+    },
+    timeGridWeek: {
+      allDaySlot: false,
+      dayHeaderContent: ({ date }) =>
+        `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}`
     }
   }
 })
@@ -114,7 +126,7 @@ const calendarApi = computed(() => calendarRef.value?.getApi())
 
 const viewOptions = [
   { label: 'Month', value: 'dayGridMonth' },
-  { label: 'Week', value: 'dayGridWeek' },
+  { label: 'Week', value: 'timeGridWeek' },
 ]
 
 function goPrev() {
