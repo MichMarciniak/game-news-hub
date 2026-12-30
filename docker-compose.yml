@@ -16,6 +16,18 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: axllent/mailpit:v1.31.1
+    ports:
+      - "8025:8025"
+      - "10250:1025"
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
+    restart: unless-stopped
+
   migrator:
     build:
       context: ./backend
@@ -64,6 +76,9 @@ services:
       - Frontend__ApiUrl=https://localhost:3000
       - Jwt__Issuer=game-news-hub
       - Jwt__Audience=game-news-hub
+      - Smtp__Host=mailpit
+      - Smtp__Port=1025
+      - Smtp__EnableSsl=false
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
@@ -71,6 +86,8 @@ services:
       retries: 3
       start_period: 30s
     depends_on:
+      mailpit:
+        condition: service_started
       migrator:
         condition: service_completed_successfully
     restart: unless-stopped
@@ -105,3 +122,4 @@ volumes:
   postgres_data:
   seq_data:
   frontend_certs:
+  mailpit_data:
