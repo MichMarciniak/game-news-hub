@@ -22,7 +22,7 @@ function handleConnect() {
     <p class="text-sm text-muted-color">Connect your Google account for easier sign-in</p>
     <button
       @click="handleConnect"
-      class="flex items-center justify-center gap-2 px-4 py-2 rounded-border border-2 border-surface bg-white dark:bg-surface-800 hover:bg-surface-100 dark:hover:bg-surface-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-full"
+      class="flex items-center justify-center gap-2 px-4 py-2 rounded-border border-2 border-surface-300 bg-white text-surface-900 dark:bg-surface-800 dark:text-surface-0 hover:bg-surface-100 dark:hover:bg-surface-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors w-full"
       type="button"
     >
       <img src="@/assets/google/google_icon.svg" alt="Google" class="w-5 h-5" />
