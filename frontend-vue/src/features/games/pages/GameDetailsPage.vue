@@ -45,7 +45,12 @@ function toggleWishlistGame() {
     <!-- Image, title, follow -->
     <div class="flex not-sm:flex-col gap-4">
       <div class="flex justify-center shrink-0">
-        <Image :src="game.coverUrl ?? TRANSPARENT_IMAGE" class="shrink-0 mr-2 w-48 h-64 object-cover rounded-lg"/>
+        <Image
+          :src="game.coverUrl ?? TRANSPARENT_IMAGE"
+          :alt="game.title ?? 'Game cover'"
+          class="block shrink-0 w-64 sm:w-72 aspect-[3/4]"
+          image-class="block w-full h-full object-cover rounded-lg"
+        />
       </div>
       <div class="flex flex-col gap-2 flex-1">
         <div class="flex items-start justify-between">
