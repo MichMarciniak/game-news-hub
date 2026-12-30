@@ -19,8 +19,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.31.1
     ports:
-      - "8025:8025"
-      - "10250:1025"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:10250:1025"
     environment:
       MP_MAX_MESSAGES: 500
       MP_DATABASE: /data/mailpit.db
@@ -117,6 +117,11 @@ services:
     volumes:
       - seq_data:/data
     restart: unless-stopped
+
+# All services, including those from docker-compose.tools.yml, use this network.
+networks:
+  default:
+    driver: bridge
 
 volumes:
   postgres_data:
