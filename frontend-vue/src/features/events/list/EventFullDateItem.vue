@@ -2,7 +2,6 @@
 import type { EventListItemDto, RecommendationDto } from '@/api/generated/models';
 import { formatEventDate } from '@/utils/date';
 import { useRouter } from 'vue-router';
-import { OiInfo } from '@openvue/openicons-vue';
 import { Badge, Button } from 'openvue';
 import { ref, computed, watch } from 'vue';
 import RecommendationDetailsDialog from '@/features/events/calendar/RecommendationDetailsDialog.vue';
@@ -32,9 +31,6 @@ watch(() => props.event.id, () => {
   >
     <div class="flex items-start justify-between gap-2">
       <span class="text-sm font-medium block break-words">{{ props.event.name }}</span>
-      <Button variant="text" size="small" class="p-0 m-0 shrink-0" @click.stop="dialogVisible = true" v-if="score?.details">
-        <OiInfo size="1rem" />
-      </Button>
     </div>
     <p class="text-sm text-muted-color">
       {{ formatEventDate(props.event.startTime) }}

@@ -9,7 +9,7 @@ MARKER_FILE="/tmp/.initial_sync_done"
 
 if [ ! -f "$MARKER_FILE" ]; then
     echo "First run detected - running initial full sync (365 days)"
-    export SyncRange__Days=365
+    export SyncRange__Days=600
     touch "$MARKER_FILE"
 else
     echo "Normal run detected - using configured sync days"

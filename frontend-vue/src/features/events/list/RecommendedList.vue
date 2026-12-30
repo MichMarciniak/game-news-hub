@@ -1,32 +1,22 @@
 <script setup lang="ts">
 import { useGetRecommendationEvents } from '@/api/generated';
-import { addDays } from '@/utils/date';
-import { getFrontendReferenceDate } from '@/utils/date';
+import { endOfMonth, getFrontendReferenceDate, startOfMonth } from '@/utils/date';
 import { ref, computed } from 'vue';
 import EventFullDateItem from './EventFullDateItem.vue';
-import type { EventListItemDto } from '@/api/generated/models';
+import type { RecommendationDto } from '@/api/generated/models';
 import Select from 'openvue/select';
 
 const limit = ref(5)
 
 const query = computed(() => ({
-  from: getFrontendReferenceDate().toISOString(),
-  to: addDays(getFrontendReferenceDate(), 7).toISOString(),
+  from: startOfMonth(getFrontendReferenceDate()).toISOString(),
+  to: endOfMonth(getFrontendReferenceDate()).toISOString(),
   limit: limit.value
 }))
 
 const {data: responseData, isPending, refetch} = useGetRecommendationEvents(query)
 
-const events = computed<EventListItemDto[]>(() => {
-  const items = responseData.value?.events ?? []
-  return items.map(e => ({
-    id: e.id,
-    name: e.name,
-    followerCount: e.followerCount,
-    startTime: e.startTime,
-    endTime: e.endTime
-  }))
-})
+const events = computed<RecommendationDto[]>(() => responseData.value?.events ?? [])
 
 const limitOptions = [
   { label: '2', value: 2 },
