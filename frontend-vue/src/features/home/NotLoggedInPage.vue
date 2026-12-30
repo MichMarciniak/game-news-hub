@@ -9,10 +9,9 @@ import EventWeekList from '../events/list/EventWeekList.vue';
 
     <!-- Hero: bez Panelu, sam tekst i przyciski -->
     <section class="flex flex-col items-center text-center gap-4 py-8">
-      <h1 class="text-4xl font-semibold">Some title</h1>
       <p class="text-muted-color max-w-2xl">
-        App tracks showcases, direct presentations, and release events,
-        and shows you the ones you care about.
+        Track showcases, direct presentations and releases
+        for the games you care about.
       </p>
       <div class="flex gap-3">
         <RouterLink to="/register"><Button label="Sign up" /></RouterLink>
