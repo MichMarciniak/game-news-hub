@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import { useProfileService } from '@/features/profile/services/useProfileService'
-import ToggleSwitch from 'openvue/toggleswitch'
-
 defineOptions({ name: 'ProfileSettings' })
-
-const { user, updateSetting, settingsConf } = useProfileService()
 </script>
 
 <template>
