@@ -11,6 +11,41 @@ Game News Hub is a project focused on aggregating and personalizing video game e
 - node
 
 ## Containers
+
+### Full application in Docker
+
+From the repository root, copy `.env.example` to `.env` and configure the values.
+
+```sh
+docker compose up -d --build
+```
+
+Mailpit is included in the main stack so registration emails can be delivered locally.
+To include the optional pgAdmin developer tool, merge the tools file:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.tools.yml up -d --build
+```
+
+Use both `-f` options for subsequent commands managing this stack, including `down`.
+The tools file extends the main configuration and cannot run independently.
+
+- Application: <https://localhost:3000>
+- Mailpit: <http://localhost:8025>; SMTP from the host: `localhost:10250`.
+- pgAdmin: <http://localhost:5050>. Log in with `PGADMIN_DEFAULT_EMAIL` and
+  `PGADMIN_DEFAULT_PASSWORD` from `.env` (defaults: `admin@example.com` / `changeme`).
+  These credentials initialize pgAdmin on its first start; changing them later
+  does not update an existing account in the persistent volume.
+
+The `Game News Hub` database connection is preconfigured in pgAdmin on first start.
+When connecting, enter `POSTGRES_PASSWORD` from `.env` (default: `changeme`).
+The connection uses host `postgres`, port `5432`, database and user `game_news_hub`.
+Mailpit messages and pgAdmin settings persist in named volumes.
+The API sends mail to `mailpit:1025` in both configurations.
+All services, including optional pgAdmin, share the project's default bridge network.
+
+### Infrastructure for running the backend locally
+
 Run in `backend` dir
 ```sh
 docker compose -f docker-compose.yml up -d

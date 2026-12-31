@@ -3,7 +3,7 @@ import { useGameService } from '@/features/games/services/useGameService'
 import { computed } from 'vue'
 import GenreCard from '@/features/genres/GenreCard.vue'
 import PlatformGroupCard from '@/features/platforms/PlatformGroupCard.vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import GameGrid from '@/features/games/components/GameGrid.vue'
 import GameCard from '@/features/games/components/GameCard.vue'
 import { useWishlist } from '@/composables/useWishlist'
@@ -13,7 +13,6 @@ import Divider from 'openvue/divider'
 import Image from 'openvue/image'
 
 const route = useRoute()
-const router = useRouter()
 
 const gameId = String(route.params.id)
 
@@ -23,10 +22,6 @@ const { toggleWishlist, isWishlisted } = useWishlist()
 const isWishlistedGame = computed(() => !!game.value?.id && isWishlisted(game.value.id))
 
 const TRANSPARENT_IMAGE = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="264" height="352"><defs><pattern id="stripes" width="20" height="20" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="20" stroke="%23cccccc" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="url(%23stripes)"/></svg>'
-
-function goToGame() {
-  router.push({ name: 'game-detail', params: { id: game.value?.parentGame?.id } })
-}
 
 function toggleWishlistGame() {
   const id = game.value?.id
@@ -45,7 +40,12 @@ function toggleWishlistGame() {
     <!-- Image, title, follow -->
     <div class="flex not-sm:flex-col gap-4">
       <div class="flex justify-center shrink-0">
-        <Image :src="game.coverUrl ?? TRANSPARENT_IMAGE" class="shrink-0 mr-2 w-48 h-64 object-cover rounded-lg"/>
+        <Image
+          :src="game.coverUrl ?? TRANSPARENT_IMAGE"
+          :alt="game.title ?? 'Game cover'"
+          class="block shrink-0 w-64 sm:w-72 aspect-[3/4]"
+          image-class="block w-full h-full object-cover rounded-lg"
+        />
       </div>
       <div class="flex flex-col gap-2 flex-1">
         <div class="flex items-start justify-between">
@@ -87,7 +87,13 @@ function toggleWishlistGame() {
         <div class="flex gap-5">
           <span class="text-muted-color">{{ formatGameType(game.type) }}</span>
           <Divider v-if="game.parentGame" layout="vertical"/>
-          <span v-if="game.parentGame" @click="goToGame" class="cursor-pointer self-start">{{ game.parentGame.title }}</span>
+          <RouterLink
+            v-if="game.parentGame?.id != null"
+            :to="{ name: 'game-detail', params: { id: String(game.parentGame.id) } }"
+            class="cursor-pointer self-start hover:underline"
+          >
+            {{ game.parentGame.title }}
+          </RouterLink>
         </div>
         <span class="text-muted-color-emphasis text-xl">{{ formatReleaseDate(game.releaseDate) }}</span>
         <span class="text-muted-color">{{ game.summary }}</span>

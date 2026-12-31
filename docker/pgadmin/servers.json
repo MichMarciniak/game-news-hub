@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Game News Hub",
+      "Group": "Local",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "game_news_hub",
+      "Username": "game_news_hub",
+      "SSLMode": "prefer"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { getFrontendReferenceDate } from '@/utils/date'
 
 export type EventStatus = 'ended' | 'ongoing' | 'upcoming'
 
@@ -9,7 +10,7 @@ const props = defineProps<{
 }>()
 
 const eventStatus = computed<EventStatus>(() => {
-  const now = new Date()
+  const now = getFrontendReferenceDate()
   const start = new Date(props.startTime)
   const end = props.endTime ? new Date(props.endTime) : null
 

@@ -35,9 +35,9 @@ const emit = defineEmits<{
       <div class="mt-2 pt-2 border-t">
         <p class="text-xs font-semibold mb-1">Password requirements:</p>
         <ul class="text-xs list-disc pl-4 space-y-1">
-          <li>Minimum 8 characters</li>
-          <li>Longer passwords are stronger</li>
-          <li>Avoid common words and patterns</li>
+          <li>Minimum 15 characters</li>
+          <li>Use a unique password or a long passphrase</li>
+          <li>Avoid common passwords and predictable patterns</li>
         </ul>
       </div>
     </template>

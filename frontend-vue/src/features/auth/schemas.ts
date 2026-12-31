@@ -11,7 +11,7 @@ export const usernameSchema = z
 
 export const passwordSchema = z
   .string()
-  .min(8, {message: 'Minimum 8 characters'})
+  .min(15, {message: 'Minimum 15 characters'})
 
 export const passwordNoCheck = z.
   string()

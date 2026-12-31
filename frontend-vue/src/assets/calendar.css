@@ -16,11 +16,11 @@
   font-weight: 500;
 }
 
-.fc .fc-daygrid-event-harness:hover {
+.fc .fc-event:hover {
   cursor: pointer;
 }
 
-.fc .fc-event-title-container {
+.fc .fc-daygrid-event .fc-event-title-container {
   display: flex;
 }
 
@@ -31,9 +31,13 @@
 .fc-event-end.fc-daygrid-block-event {
   margin-right: 0.4em !important;
 } */
-.fc .fc-scroller {
+.fc .fc-daygrid .fc-scroller {
   overflow-y: visible !important;
   height: auto !important;
+}
+
+.fc .fc-timegrid .fc-scrollgrid-section-header .fc-scroller {
+  overflow: hidden !important;
 }
 
 

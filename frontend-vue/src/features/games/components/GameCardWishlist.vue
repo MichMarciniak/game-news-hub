@@ -48,3 +48,13 @@ function goToGame() {
     </div>
   </div>
 </template>
+
+<style lang="css" scoped>
+.gradient {
+  background-image: linear-gradient(
+    to top,
+    var(--p-primary-contrast-color),
+    transparent
+  );
+}
+</style>

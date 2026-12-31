@@ -1,6 +1,6 @@
 import { useGetEvents, useGetRecommendationEvents } from '@/api/generated'
 import type { EventListItemDto, RecommendationDto, RecommendationResponse } from '@/api/generated/models'
-import { isInRange } from '@/utils/date'
+import { getFrontendReferenceDate, isInRange } from '@/utils/date'
 import { computed, ref, type Ref, watch } from 'vue'
 import { keepPreviousData } from '@tanstack/vue-query'
 
@@ -11,7 +11,7 @@ export function useCalendarService(
   const rangeStart = ref<Date>()
   const rangeEnd = ref<Date>()
 
-  const selectedDate = ref<Date>(new Date())
+  const selectedDate = ref<Date>(getFrontendReferenceDate())
   const selectedDateEvents = ref<(EventListItemDto | RecommendationDto)[]>([])
 
   const apiHook = apiType === 'recommendations' ? useGetRecommendationEvents : useGetEvents
@@ -63,6 +63,8 @@ export function useCalendarService(
       (e: EventListItemDto | RecommendationDto) => isInRange(selectedDate.value, e.startTime as string, e.endTime as string | undefined)
     )
   }
+
+  watch([eventsData, selectedDate], updateSelectedDateEvents, { immediate: true })
 
   return {
     rangeStart,
