@@ -25,16 +25,30 @@ public class IgdbClient : IIgdbClient
     
     public async Task<List<IgdbDiscoverEventDto>> GetEventsFromIgdb(long from, long to)
     {
-        var query = new QueryBuilder()
-            .Fields(IgdbFields.DiscoveryEvents)
-            .Where($"start_time >= {from} & start_time <= {to}")
-            .Sort("start_time", "asc")
-            .Limit(500) //domyślny limit to 10, trzeba ustawić go żeby był ponad
-            .ToString();
-        
-        _logger.LogInformation("Query: {query}", query);
+        const int pageSize = 500;
+        var events = new List<IgdbDiscoverEventDto>();
+        var lastId = 0;
+        while (true)
+        {
+            // A unique cursor keeps events with identical start times on distinct pages.
+            var query = new QueryBuilder()
+                .Fields(IgdbFields.DiscoveryEvents)
+                .Where($"start_time >= {from} & start_time <= {to} & id > {lastId}")
+                .Sort("id")
+                .Limit(pageSize)
+                .ToString();
 
-        return await SendRequestAsync<IgdbDiscoverEventDto>(query, "events");
+            _logger.LogInformation("Query: {Query}", query);
+            var page = await SendRequestAsync<IgdbDiscoverEventDto>(query, "events");
+            events.AddRange(page);
+            if (page.Count < pageSize)
+                return events.OrderBy(e => e.StartTime).ToList();
+
+            if (page[^1].IgdbId <= lastId)
+                throw new InvalidDataException("IGDB event pagination did not advance.");
+
+            lastId = page[^1].IgdbId;
+        }
     }
 
     public async Task<List<IgdbGameDto>> UpdateMissingGames(IEnumerable<int> gameIds)
