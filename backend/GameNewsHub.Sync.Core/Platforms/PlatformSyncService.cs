@@ -52,7 +52,7 @@ public class PlatformSyncService : IPlatformSyncService
 
         var targetGroupName = n switch
         {
-            _ when n.Contains("playstation") || n.Contains("ps vista") => "PlayStation",
+            _ when n.Contains("playstation") || n.Contains("ps vita") => "PlayStation",
             _ when n.Contains("xbox") => "Xbox",
             _ when n.Contains("nintendo") || n.Contains("switch")
                                           || n.Contains("wii") || n.Contains("game boy")

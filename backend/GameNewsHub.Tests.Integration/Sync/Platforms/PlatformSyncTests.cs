@@ -24,6 +24,7 @@ public class PlatformSyncTests(IntegrationTestFixture fixture) : BaseIntegration
             (3, "Linux", "PC"),
             (14, "Mac", "PC"),
             (167, "PlayStation 5", "PlayStation"),
+            (46, "PS Vita", "PlayStation"),
             (169, "Xbox Series", "Xbox"),
             (130, "Nintendo Switch", "Nintendo"),
             (34, "Android", "Mobile"),

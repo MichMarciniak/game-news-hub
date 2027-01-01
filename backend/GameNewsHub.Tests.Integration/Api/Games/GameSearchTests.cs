@@ -27,13 +27,17 @@ public class GameSearchTests(IntegrationTestFixture fixture) : BaseIntegrationTe
         {
             IgdbId = 6, Name = "Windows", PlatformGroup = new PlatformGroup { Name = "Desktop test" }
         };
+        var linux = new Platform
+        {
+            IgdbId = 3, Name = "Linux", PlatformGroup = desktop.PlatformGroup
+        };
         var console = new Platform
         {
             IgdbId = 167, Name = "PlayStation 5", PlatformGroup = new PlatformGroup { Name = "Console test" }
         };
         await SaveAsync(
             CreateGame(101, "Dusk Atlas", strategy, desktop),
-            CreateGame(102, "Blue Beacon", rpg, desktop),
+            CreateGame(102, "Blue Beacon", rpg, linux),
             CreateGame(103, "Ember Vale", strategy, console),
             CreateGame(104, "Crimson Atlas", rpg, console),
             CreateGame(105, "Amber Atlas", rpg, desktop));
@@ -43,7 +47,7 @@ public class GameSearchTests(IntegrationTestFixture fixture) : BaseIntegrationTe
             ["sortBy"] = nameof(GameSortBy.Name),
             ["descending"] = descending ? "true" : "false",
             ["genreIds"] = filterByGenre ? rpg.Id.ToString(CultureInfo.InvariantCulture) : null,
-            ["platformIds"] = filterByPlatform ? desktop.Id.ToString(CultureInfo.InvariantCulture) : null,
+            ["platformIds"] = filterByPlatform ? desktop.PlatformGroupId.ToString(CultureInfo.InvariantCulture) : null,
             ["query"] = text
         });
         using var client = Fixture.Factory.CreateClient();
