@@ -69,13 +69,12 @@ public class GameService
             }
         }
 
-        // AND filtering for platforms - game must have ALL selected platforms
+        // The client sends platform group IDs. Require every selected group.
         if (platformIds is { Count: > 0 })
         {
-            foreach (var platformId in platformIds)
+            foreach (var groupId in platformIds)
             {
-                var id = platformId; // capture for closure
-                filteredQuery = filteredQuery.Where(g => g.Platforms.Any(platform => platform.Id == id));
+                filteredQuery = filteredQuery.Where(g => g.Platforms.Any(platform => platform.PlatformGroupId == groupId));
             }
         }
 

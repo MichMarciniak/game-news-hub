@@ -75,7 +75,6 @@ services.Configure<CookieAuthenticationOptions>(IdentityConstants.ExternalScheme
 
 services.AddHttpContextAccessor();
 
-// options narazie dla dev
 services.Configure<IdentityOptions>(IdentityConfig.ConfigIdentity);
 
 // CONFIG + SERVICES
