@@ -103,7 +103,7 @@ public class EventDiscoveryTests(IntegrationTestFixture fixture) : BaseIntegrati
     }
 
     private static string DateRangeQuery() =>
-        $"where start_time >= {Start.AddDays(-1).ToUnixTimeSeconds()} & start_time <= {Start.AddDays(1).ToUnixTimeSeconds()};";
+        $"where start_time >= {Start.AddDays(-1).ToUnixTimeSeconds()} & start_time <= {Start.AddDays(1).ToUnixTimeSeconds()} & id > 0;";
 
     private static Event CreateReadyEvent(int igdbId, string name)
     {
