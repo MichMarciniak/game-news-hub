@@ -1,20 +1,16 @@
 #!/bin/sh
-# Entrypoint script for Sync service
-# Handles initial full sync (1 year) vs normal incremental sync
+set -eu
 
-set -e
-
-# Check if this is the first run (check for a marker file)
-MARKER_FILE="/tmp/.initial_sync_done"
-
-if [ ! -f "$MARKER_FILE" ]; then
-    echo "First run detected - running initial full sync (365 days)"
-    export SyncRange__Days=600
-    touch "$MARKER_FILE"
-else
-    echo "Normal run detected - using configured sync days"
-    # Use the configured SyncRange__Days from environment/config
+marker=/tmp/.initial_sync_done
+if [ ! -f "$marker" ]; then
+    echo "Running initial discovery and hydration (600 days)"
+    dotnet GameNewsHub.Sync.dll --SyncRange:Days=600 --SyncRange:RunOnce=true &
+    pid=$!
+    trap 'kill -TERM "$pid" 2>/dev/null || true; exit 143' TERM INT
+    wait "$pid"
+    trap - TERM INT
+    touch "$marker"
 fi
 
-# Execute the actual application
+echo "Starting periodic sync with the configured date range"
 exec dotnet GameNewsHub.Sync.dll
